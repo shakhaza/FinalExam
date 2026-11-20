@@ -2,11 +2,8 @@ module kz.iitu.finalexam {
     requires javafx.controls;
     requires javafx.fxml;
 
-    requires org.controlsfx.controls;
-    requires org.kordamp.bootstrapfx.core;
-    requires jdk.jdi;
-    requires java.sql;
-
+    requires java.sql;          // JDBC (PostgreSQL)
+    requires com.google.gson;   // экспорт отчётов в JSON
 
     opens kz.iitu.finalexam to javafx.fxml;
     exports kz.iitu.finalexam;

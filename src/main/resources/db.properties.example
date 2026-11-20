@@ -1,6 +1,6 @@
 # Шаблон настроек подключения к PostgreSQL.
 # Скопируйте этот файл в db.properties (рядом) и впишите свои значения.
 # db.properties в git не коммитится (.gitignore).
-db.url=jdbc:postgresql://localhost:5432/aurora_coffee
+db.url=jdbc:postgresql://localhost:5432/coffee_house
 db.user=postgres
 db.password=CHANGE_ME

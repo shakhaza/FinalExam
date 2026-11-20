@@ -1,4 +1,4 @@
-package kz.iitu.finalexam.Service;
+package kz.iitu.finalexam.service;
 
 public class UserService {
 

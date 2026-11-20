@@ -5,7 +5,7 @@
 
 <BorderPane styleClass="main-pane" stylesheets="@style.css" xmlns="http://javafx.com/javafx/17.0.12"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="kz.iitu.finalexam.HelloController">
+            fx:controller="kz.iitu.finalexam.DashboardController">
 
 
     <top>

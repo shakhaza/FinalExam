@@ -1,0 +1,42 @@
+.header {
+    -fx-background-color: #fffcf9;
+    -fx-padding: 16 25;
+}
+
+.logo {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e48660;
+}
+
+.text-field {
+    -fx-background-color: #f6f2ee;
+    -fx-background-radius: 6;
+    -fx-padding: 8 12;
+}
+
+.sidebar {
+    -fx-background-color: #fffcf9;
+    -fx-padding: 25 12;
+}
+
+.menu-content {
+    -fx-background-color: #f1ebe6;
+    -fx-padding: 22;
+}
+
+.title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #252220;
+}
+
+.section-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.cart-panel {
+    -fx-background-color: #fffcf9;
+    -fx-padding: 22 18;
+}

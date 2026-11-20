@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane styleClass="main-pane" stylesheets="@style.css" xmlns="http://javafx.com/javafx/17.0.12"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="kz.iitu.finalexam.HelloController">
+
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="30" styleClass="header">
+
+            <Label minWidth="170" styleClass="logo" text="Coffee House"/>
+
+            <TextField prefWidth="300" promptText="Кофе іздеу..."/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Label text="Қонақ"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox prefWidth="190" spacing="15" styleClass="sidebar">
+
+            <Button maxWidth="Infinity" styleClass="menu-button" text="Menu"/>
+
+            <Button maxWidth="Infinity" styleClass="menu-button" text="Ordery"/>
+
+            <Button maxWidth="Infinity" styleClass="menu-button" text="Profile"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button maxWidth="Infinity" styleClass="menu-button" text="Шығу"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="20" styleClass="menu-content">
+
+            <Label prefHeight="17.0" prefWidth="91.0" styleClass="title" text="Choose Menu"/>
+
+            <HBox spacing="10">
+                <Button styleClass="category-button" text="Барлығы"/>
+
+                <Button styleClass="category-button" text="Кофе"/>
+
+                <Button styleClass="category-button" text="Шай"/>
+
+                <Button styleClass="category-button" text="Десерттер"/>
+            </HBox>
+
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="482.0" prefWidth="561.0"
+                        styleClass="product-scroll" VBox.vgrow="ALWAYS">
+
+                <TilePane fx:id="productContainer" hgap="15" prefColumns="2" vgap="15"/>
+            </ScrollPane>
+        </VBox>
+    </center>
+
+    <right>
+        <VBox maxHeight="1.7976931348623157E308" maxWidth="1000.0" prefHeight="600.0" prefWidth="470.0" spacing="20"
+              styleClass="cart-panel">
+
+            <Label prefHeight="0.0" prefWidth="101.0" styleClass="section-title" text="Сіздің заказыңыз"/>
+
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="product-scroll" VBox.vgrow="ALWAYS">
+
+                <VBox fx:id="cartContainer" spacing="10">
+
+                    <Label styleClass="secondary-text" text="Корзина әзірге бос"/>
+                </VBox>
+            </ScrollPane>
+
+            <Separator/>
+
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Барлығы:"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label fx:id="totalLabel" styleClass="total-price" text="0 ₸"/>
+            </HBox>
+
+            <Button disable="true" maxWidth="Infinity" styleClass="order-button" text="Заказ беру"/>
+        </VBox>
+    </right>
+
+</BorderPane>

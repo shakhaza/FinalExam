@@ -9,4 +9,6 @@ module kz.iitu.finalexam {
 
     opens kz.iitu.finalexam to javafx.fxml;
     exports kz.iitu.finalexam;
+    exports kz.iitu.finalexam.controller;
+    opens kz.iitu.finalexam.controller to javafx.fxml;
 }

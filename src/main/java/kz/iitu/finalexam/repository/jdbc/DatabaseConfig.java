@@ -7,9 +7,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 import java.util.Properties;
-import java.util.regex.Pattern;
 
 /**
  * Настройки подключения к PostgreSQL из {@code db.properties}.
@@ -18,34 +16,42 @@ import java.util.regex.Pattern;
  * Необязательные: {@code db.schema} (по умолчанию {@value #DEFAULT_SCHEMA}),
  * {@code db.poolSize} (по умолчанию {@value #DEFAULT_POOL_SIZE}).
  */
-public record DatabaseConfig(String url, String user, String password, String schema, int poolSize) {
+public class DatabaseConfig {
 
     public static final String RESOURCE = "/db.properties";
     public static final String DEFAULT_SCHEMA = "coffee_house";
     public static final int DEFAULT_POOL_SIZE = 4;
     public static final int MAX_POOL_SIZE = 20;
 
-    /** Имя схемы подставляется в DDL, поэтому разрешаем только безопасные идентификаторы. */
-    private static final Pattern SCHEMA_NAME = Pattern.compile("[a-z_][a-z0-9_]{0,62}");
+    private final String url;
+    private final String user;
+    private final String password;
+    private final String schema;
+    private final int poolSize;
 
-    public DatabaseConfig {
-        Objects.requireNonNull(url, "url");
-        Objects.requireNonNull(user, "user");
-        Objects.requireNonNull(password, "password");
-        Objects.requireNonNull(schema, "schema");
-        if (!url.startsWith("jdbc:postgresql:")) {
+    public DatabaseConfig(String url, String user, String password, String schema, int poolSize) {
+        if (url == null || !url.startsWith("jdbc:postgresql:")) {
             throw new IllegalArgumentException("db.url должен начинаться с jdbc:postgresql:");
         }
-        if (user.isBlank()) {
+        if (user == null || user.isBlank()) {
             throw new IllegalArgumentException("db.user не может быть пустым");
         }
-        if (!SCHEMA_NAME.matcher(schema).matches()) {
+        if (password == null) {
+            throw new IllegalArgumentException("Не задан db.password");
+        }
+        // Имя схемы подставляется в DDL (CREATE SCHEMA), поэтому разрешаем только безопасные символы
+        if (schema == null || !schema.matches("[a-z_][a-z0-9_]{0,62}")) {
             throw new IllegalArgumentException("db.schema: допустимы строчные латинские буквы, цифры и _ "
                     + "(не с цифры), до 63 символов");
         }
         if (poolSize < 1 || poolSize > MAX_POOL_SIZE) {
             throw new IllegalArgumentException("db.poolSize должен быть от 1 до " + MAX_POOL_SIZE);
         }
+        this.url = url;
+        this.user = user;
+        this.password = password;
+        this.schema = schema;
+        this.poolSize = poolSize;
     }
 
     public static DatabaseConfig fromProperties(Properties props) {
@@ -84,6 +90,26 @@ public record DatabaseConfig(String url, String user, String password, String sc
     /** Те же настройки, но с другой схемой (используется тестами для временной схемы). */
     public DatabaseConfig withSchema(String otherSchema) {
         return new DatabaseConfig(url, user, password, otherSchema, poolSize);
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public String getUser() {
+        return user;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public String getSchema() {
+        return schema;
+    }
+
+    public int getPoolSize() {
+        return poolSize;
     }
 
     /** Пароль в журналы не попадает. */

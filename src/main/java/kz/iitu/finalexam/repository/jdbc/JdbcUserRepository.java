@@ -1,33 +1,28 @@
 package kz.iitu.finalexam.repository.jdbc;
 
-import kz.iitu.finalexam.model.user.CustomerProfile;
-import kz.iitu.finalexam.model.user.EmployeeProfile;
-import kz.iitu.finalexam.model.user.HashedPassword;
-import kz.iitu.finalexam.model.user.Position;
 import kz.iitu.finalexam.model.user.Role;
 import kz.iitu.finalexam.model.user.User;
 import kz.iitu.finalexam.repository.UserRepository;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Пользователи в таблице {@code users}. Поля профиля клиента и сотрудника — в той же строке
- * (у «чужого» профиля они NULL).
+ * Пользователи в таблице users (PostgreSQL). Логин ищется без учёта регистра;
+ * занятый логин даёт DuplicateKeyException (уникальный индекс в БД).
  */
-public class JdbcUserRepository extends AbstractJdbcRepository implements UserRepository {
+public class JdbcUserRepository extends BaseJdbcRepository implements UserRepository {
 
-    private static final String COLUMNS = "id, full_name, login, password_hash, password_salt, role, active, "
-            + "created_at, balance, bonus_points, drinks_purchased, vip, staff_position, completed_orders";
+    private static final String SELECT = "SELECT " + UserRows.COLUMNS + " FROM users";
 
-    private static final String SELECT = "SELECT " + COLUMNS + " FROM users";
-
-    /** Роль и дата создания после вставки не меняются. */
-    private static final String UPSERT = "INSERT INTO users (" + COLUMNS + ") "
+    /** Вставить нового или обновить существующего. Роль и дата создания после вставки не меняются. */
+    private static final String UPSERT = "INSERT INTO users (" + UserRows.COLUMNS + ") "
             + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
             + "ON CONFLICT (id) DO UPDATE SET "
             + "full_name = EXCLUDED.full_name, login = EXCLUDED.login, "
@@ -42,92 +37,86 @@ public class JdbcUserRepository extends AbstractJdbcRepository implements UserRe
 
     @Override
     public Optional<User> findById(UUID id) {
-        return queryOne(SELECT + " WHERE id = ?", s -> s.setObject(1, id), JdbcUserRepository::mapRow);
+        return firstOf(findUsers(SELECT + " WHERE id = ?", id));
     }
 
     @Override
     public List<User> findAll() {
-        return query(SELECT + " ORDER BY created_at, login", StatementBinder.NONE, JdbcUserRepository::mapRow);
+        return findUsers(SELECT + " ORDER BY created_at, login");
     }
 
     @Override
     public void save(User user) {
-        update(UPSERT, s -> bind(s, user));
+        Connection connection = null;
+        try {
+            connection = jdbc.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(UPSERT)) {
+                UserRows.bind(statement, user);
+                statement.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw SqlErrors.translate("Не удалось сохранить пользователя", e);
+        } finally {
+            jdbc.releaseConnection(connection);
+        }
     }
 
     @Override
     public void deleteById(UUID id) {
-        update("DELETE FROM users WHERE id = ?", s -> s.setObject(1, id));
+        update("DELETE FROM users WHERE id = ?", id);
     }
 
     @Override
     public Optional<User> findByLogin(String login) {
-        return queryOne(SELECT + " WHERE lower(login) = lower(?)", s -> s.setString(1, login),
-                JdbcUserRepository::mapRow);
+        return firstOf(findUsers(SELECT + " WHERE lower(login) = lower(?)", login));
     }
 
     @Override
     public boolean existsByLogin(String login) {
-        return exists("SELECT EXISTS (SELECT 1 FROM users WHERE lower(login) = lower(?))",
-                s -> s.setString(1, login));
+        return countRows("SELECT count(*) FROM users WHERE lower(login) = lower(?)", login) > 0;
     }
 
     @Override
     public List<User> findByRole(Role role) {
-        return query(SELECT + " WHERE role = ? ORDER BY created_at, login", s -> s.setString(1, role.name()),
-                JdbcUserRepository::mapRow);
+        return findUsers(SELECT + " WHERE role = ? ORDER BY created_at, login", role.name());
     }
 
     @Override
     public boolean existsByRole(Role role) {
-        return exists("SELECT EXISTS (SELECT 1 FROM users WHERE role = ?)", s -> s.setString(1, role.name()));
+        return countRows("SELECT count(*) FROM users WHERE role = ?", role.name()) > 0;
     }
 
     @Override
     public long count() {
-        return queryOne("SELECT count(*) FROM users", StatementBinder.NONE, row -> row.getLong(1)).orElse(0L);
+        return countRows("SELECT count(*) FROM users");
     }
 
-    private static void bind(PreparedStatement s, User user) throws SQLException {
-        // У пользователя заполнен только один профиль; столбцы другого профиля записываем как NULL
-        CustomerProfile customer = user.getCustomerProfile();
-        EmployeeProfile employee = user.getEmployeeProfile();
-
-        s.setObject(1, user.getId());
-        s.setString(2, user.getFullName());
-        s.setString(3, user.getLogin());
-        s.setString(4, user.getPassword().getHash());
-        s.setString(5, user.getPassword().getSalt());
-        s.setString(6, user.getRole().name());
-        s.setBoolean(7, user.isActive());
-        setInstant(s, 8, user.getCreatedAt());
-        s.setBigDecimal(9, customer == null ? null : customer.getBalance());
-        setNullableInt(s, 10, customer == null ? null : customer.getBonusPoints());
-        setNullableInt(s, 11, customer == null ? null : customer.getDrinksPurchased());
-        setNullableBoolean(s, 12, customer == null ? null : customer.isVip());
-        s.setString(13, employee == null ? null : employee.getPosition().name());
-        setNullableInt(s, 14, employee == null ? null : employee.getCompletedOrders());
+    /** Выполнить SELECT и прочитать всех найденных пользователей. */
+    private List<User> findUsers(String sql, Object... parameters) {
+        Connection connection = null;
+        try {
+            connection = jdbc.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                setParameters(statement, parameters);
+                try (ResultSet rows = statement.executeQuery()) {
+                    List<User> users = new ArrayList<>();
+                    while (rows.next()) {
+                        users.add(UserRows.read(rows));
+                    }
+                    return users;
+                }
+            }
+        } catch (SQLException e) {
+            throw SqlErrors.translate("Не удалось прочитать пользователей", e);
+        } finally {
+            jdbc.releaseConnection(connection);
+        }
     }
 
-    private static User mapRow(ResultSet row) throws SQLException {
-        Role role = Role.valueOf(row.getString("role"));
-        CustomerProfile customer = role.isCustomer()
-                ? new CustomerProfile(row.getBigDecimal("balance"), row.getInt("bonus_points"),
-                        row.getInt("drinks_purchased"), row.getBoolean("vip"))
-                : null;
-        EmployeeProfile employee = role.isCustomer()
-                ? null
-                : new EmployeeProfile(Position.valueOf(row.getString("staff_position")),
-                        row.getInt("completed_orders"));
-        return new User(
-                row.getObject("id", UUID.class),
-                row.getString("full_name"),
-                row.getString("login"),
-                new HashedPassword(row.getString("password_hash"), row.getString("password_salt")),
-                role,
-                row.getBoolean("active"),
-                getInstant(row, "created_at"),
-                customer,
-                employee);
+    private static Optional<User> firstOf(List<User> users) {
+        if (users.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(users.get(0));
     }
 }

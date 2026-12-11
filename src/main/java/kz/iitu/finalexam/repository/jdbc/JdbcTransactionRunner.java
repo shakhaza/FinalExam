@@ -5,20 +5,20 @@ import kz.iitu.finalexam.repository.TransactionRunner;
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.Objects;
 
 /**
- * Транзакции на JDBC. Соединение текущей транзакции привязано к потоку (ThreadLocal), поэтому все
+ * Транзакции на JDBC. Соединение текущей транзакции запоминается для потока (ThreadLocal), поэтому все
  * репозитории, вызванные внутри {@link #runInTransaction}, работают в одной транзакции.
  * Сложность допустима: без этого регистрация по коду могла бы сохранить пользователя, не погасив код.
  */
-public final class JdbcTransactionRunner implements TransactionRunner {
+public class JdbcTransactionRunner implements TransactionRunner {
 
     private final DataSource dataSource;
+    /** Соединение транзакции, которая сейчас идёт в этом потоке; null — транзакции нет. */
     private final ThreadLocal<Connection> current = new ThreadLocal<>();
 
     public JdbcTransactionRunner(DataSource dataSource) {
-        this.dataSource = Objects.requireNonNull(dataSource, "dataSource");
+        this.dataSource = dataSource;
     }
 
     @Override
@@ -33,12 +33,11 @@ public final class JdbcTransactionRunner implements TransactionRunner {
             try {
                 work.run();
                 connection.commit();
-            } catch (RuntimeException | Error e) {
-                rollback(connection, e);
+            } catch (RuntimeException e) {
+                connection.rollback(); // ошибка в работе — отменяем все её изменения
                 throw e;
             } finally {
-                // autocommit вернёт сам пул при возврате соединения
-                current.remove();
+                current.remove(); // autocommit вернёт сам пул при возврате соединения
             }
         } catch (SQLException e) {
             throw SqlErrors.translate("Ошибка транзакции", e);
@@ -46,28 +45,26 @@ public final class JdbcTransactionRunner implements TransactionRunner {
     }
 
     /**
-     * Выполнить работу с соединением текущей транзакции, а вне транзакции —
-     * с отдельным соединением в режиме autocommit.
+     * Соединение для запроса: внутри транзакции — её соединение, иначе — новое из пула (autocommit).
+     * После запроса его нужно отдать через {@link #releaseConnection}.
      */
-    public <T> T withConnection(SqlFunction<Connection, T> work) {
-        try {
-            Connection transactional = current.get();
-            if (transactional != null) {
-                return work.apply(transactional);
-            }
-            try (Connection connection = dataSource.getConnection()) {
-                return work.apply(connection);
-            }
-        } catch (SQLException e) {
-            throw SqlErrors.translate("Ошибка запроса к БД", e);
+    public Connection getConnection() throws SQLException {
+        Connection transactional = current.get();
+        if (transactional != null) {
+            return transactional;
         }
+        return dataSource.getConnection();
     }
 
-    private static void rollback(Connection connection, Throwable reason) {
+    /** Вернуть соединение в пул. Соединение транзакции не закрываем — его закроет runInTransaction. */
+    public void releaseConnection(Connection connection) {
+        if (connection == null || connection == current.get()) {
+            return;
+        }
         try {
-            connection.rollback();
-        } catch (SQLException rollbackError) {
-            reason.addSuppressed(rollbackError);
+            connection.close();
+        } catch (SQLException e) {
+            // ошибка при закрытии не влияет на результат запроса — пул сам заменит сломанное соединение
         }
     }
 }

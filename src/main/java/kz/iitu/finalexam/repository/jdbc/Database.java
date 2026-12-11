@@ -23,12 +23,12 @@ public final class Database implements AutoCloseable {
 
         HikariConfig hikari = new HikariConfig();
         hikari.setPoolName("coffee-house-db");
-        hikari.setJdbcUrl(config.url());
-        hikari.setUsername(config.user());
-        hikari.setPassword(config.password());
+        hikari.setJdbcUrl(config.getUrl());
+        hikari.setUsername(config.getUser());
+        hikari.setPassword(config.getPassword());
         // Таблицы лежат в отдельной схеме: Hikari выставляет её каждому соединению (search_path)
-        hikari.setSchema(config.schema());
-        hikari.setMaximumPoolSize(config.poolSize());
+        hikari.setSchema(config.getSchema());
+        hikari.setMaximumPoolSize(config.getPoolSize());
         hikari.setMinimumIdle(1);
         hikari.setConnectionTimeout(CONNECTION_TIMEOUT_MS);
 
@@ -68,7 +68,7 @@ public final class Database implements AutoCloseable {
     }
 
     public String schema() {
-        return config.schema();
+        return config.getSchema();
     }
 
     @Override

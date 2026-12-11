@@ -28,16 +28,16 @@ class DatabaseConfigTest {
     void optionalKeysHaveDefaults() {
         DatabaseConfig config = DatabaseConfig.fromProperties(props());
 
-        assertEquals("coffee_house", config.schema());
-        assertEquals(4, config.poolSize());
+        assertEquals("coffee_house", config.getSchema());
+        assertEquals(4, config.getPoolSize());
     }
 
     @Test
     void readsOptionalKeys() {
         DatabaseConfig config = DatabaseConfig.fromProperties(props("db.schema", "cafe", "db.poolSize", " 2 "));
 
-        assertEquals("cafe", config.schema());
-        assertEquals(2, config.poolSize());
+        assertEquals("cafe", config.getSchema());
+        assertEquals(2, config.getPoolSize());
     }
 
     @Test
@@ -78,7 +78,7 @@ class DatabaseConfigTest {
     void withSchemaKeepsEverythingElse() {
         DatabaseConfig config = DatabaseConfig.fromProperties(props()).withSchema("it_test");
 
-        assertEquals("it_test", config.schema());
-        assertEquals("postgres", config.user());
+        assertEquals("it_test", config.getSchema());
+        assertEquals("postgres", config.getUser());
     }
 }

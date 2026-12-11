@@ -1,8 +1,10 @@
 # Coffee House — техническое задание
 
+Реализация должна быть простой и понятной студенту; допустимые исключения описаны в CLAUDE.md
+
 Документ описывает, ЧТО должно работать. Как устроен код — в `CLAUDE.md`.
 
-Платформа: Java 21, JavaFX 21, Maven, PostgreSQL (JDBC). Корневой пакет — `kz.iitu.finalexam`, все упомянутые ниже пакеты (`model.user`, `service` и т.д.) — его подпакеты.
+Платформа: Java 21, JavaFX 21, Maven; хранение — JSON-файлы (по умолчанию) или PostgreSQL (JDBC, по желанию). Корневой пакет — `kz.iitu.finalexam`, все упомянутые ниже пакеты (`model.user`, `service` и т.д.) — его подпакеты.
 
 ---
 
@@ -105,8 +107,12 @@
 
 ## 9. Хранение данных (`repository`)
 
-- СУБД — **PostgreSQL**, доступ через чистый JDBC (`PreparedStatement`, без ORM). Драйвер `org.postgresql:postgresql`.
-- Таблицы:
+- У каждого репозитория две реализации за одним интерфейсом `Repository<T, ID>`:
+  - **JSON — по умолчанию.** Данные лежат в папке `data/` (по файлу на агрегат, например `data/users.json`), читаются и пишутся через Gson. Папка в `.gitignore`. Приложение запускается без базы данных.
+  - **PostgreSQL — по желанию.** Доступ через чистый JDBC (`PreparedStatement`, без ORM), драйвер `org.postgresql:postgresql`.
+- Режим задаётся в `src/main/resources/app.properties`: `storage=json` (по умолчанию) или `storage=jdbc`; папка JSON — `data.dir` (по умолчанию `data`). Если режим не `jdbc`, файл `db.properties` не читается.
+- Тесты логики работают на JSON-хранилище и проходят без БД (`mvn test`). JDBC-тесты помечены `@Tag("db")` и запускаются отдельно: `mvn test -Pdb`.
+- Таблицы PostgreSQL (в JSON — те же поля):
 
 | Таблица | Что хранит |
 |---|---|
@@ -119,12 +125,13 @@
 | `receipts` | чеки: заказ, способ оплаты, внесено, сдача, списано/начислено бонусов, текст чека, дата |
 | `simulation_reports` | отчёты симулятора: параметры запуска и метрики (JSONB), дата |
 
-- Слой `repository`: интерфейс `Repository<T, ID>` (`findById`, `findAll`, `save`, `delete`) + реализации на JDBC по одной на агрегат. Операции из нескольких запросов (оплата, `reserve` склада, смена статуса заказа) выполняются в одной транзакции.
+- Слой `repository`: интерфейс `Repository<T, ID>` (`findById`, `findAll`, `save`, `deleteById`) + реализации JSON и JDBC по одной на агрегат. Операции из нескольких запросов (оплата, `reserve` склада, смена статуса заказа) в режиме JDBC выполняются в одной транзакции.
 - Деньги — `NUMERIC(12,2)` ↔ `BigDecimal`; время — `TIMESTAMPTZ` ↔ `Instant`/`OffsetDateTime`.
-- Настройки подключения — `src/main/resources/db.properties` (`db.url`, `db.user`, `db.password`). Файл в `.gitignore`; в репозитории лежит шаблон `db.properties.example`.
-- Схема — `src/main/resources/db/schema.sql` (`CREATE TABLE IF NOT EXISTS …`), демо-данные — `src/main/resources/db/seed.sql`. Выполняются при запуске, если таблиц ещё нет / они пустые.
+- Все таблицы приложения лежат в отдельной схеме PostgreSQL (`db.schema`, по умолчанию `coffee_house`), а не в `public`: в Supabase схема `public` открыта через веб-API и на ней автоматически включается RLS.
+- Настройки подключения (только для режима `jdbc`) — `src/main/resources/db.properties` (`db.url`, `db.user`, `db.password`). Файл в `.gitignore`; в репозитории лежит шаблон `db.properties.example`.
+- Схема — `src/main/resources/db/schema.sql` (`CREATE TABLE IF NOT EXISTS …`), выполняется при запуске в режиме `jdbc`. Демо-данные (меню, склад) создаются при первом запуске в обоих режимах.
 - Отчёты симулятора дополнительно экспортируются в JSON (`data/reports/*.json`) через Gson.
-- При первом запуске создаются демо-данные: меню и заполненный склад — из `seed.sql`; админ, один сотрудник (`barista` / `barista123`) и один клиент (`client` / `client123`) — кодом через `AuthService`, потому что пароли хэшируются PBKDF2 со случайной солью и не могут лежать в SQL готовыми.
+- При первом запуске создаются демо-данные: меню и заполненный склад; админ, один сотрудник (`barista` / `barista123`) и один клиент (`client` / `client123`) — кодом через `AuthService`, потому что пароли хэшируются PBKDF2 со случайной солью и не могут лежать в SQL готовыми.
 
 ## 10. Интерфейс (`ui`, JavaFX)
 

@@ -4,3 +4,9 @@
 db.url=jdbc:postgresql://localhost:5432/coffee_house
 db.user=postgres
 db.password=CHANGE_ME
+
+# Необязательные ключи:
+# схема, в которой живут таблицы приложения (не public — в Supabase она открыта через веб-API)
+db.schema=coffee_house
+# максимальное число соединений в пуле
+db.poolSize=4

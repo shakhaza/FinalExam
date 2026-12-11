@@ -37,7 +37,7 @@ class SchemaInitializerTest {
 
         List<String> statements = SchemaInitializer.splitStatements(script);
 
-        assertEquals(4, statements.size());
+        assertEquals(6, statements.size());
         for (String sql : statements) {
             assertTrue(sql.contains("IF NOT EXISTS"), "команда должна быть идемпотентной: " + sql);
         }

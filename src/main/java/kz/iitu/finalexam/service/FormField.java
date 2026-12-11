@@ -13,5 +13,7 @@ public enum FormField {
     NEW_PASSWORD,
     ROLE,
     VALIDITY,
-    USER
+    USER,
+    PRICE,
+    AMOUNT
 }

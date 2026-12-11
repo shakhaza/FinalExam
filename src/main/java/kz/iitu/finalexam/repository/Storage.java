@@ -3,10 +3,14 @@ package kz.iitu.finalexam.repository;
 import kz.iitu.finalexam.repository.jdbc.Database;
 import kz.iitu.finalexam.repository.jdbc.DatabaseConfig;
 import kz.iitu.finalexam.repository.jdbc.JdbcInviteCodeRepository;
+import kz.iitu.finalexam.repository.jdbc.JdbcMenuItemRepository;
+import kz.iitu.finalexam.repository.jdbc.JdbcStockRepository;
 import kz.iitu.finalexam.repository.jdbc.JdbcTransactionRunner;
 import kz.iitu.finalexam.repository.jdbc.JdbcUserRepository;
 import kz.iitu.finalexam.repository.jdbc.SchemaInitializer;
 import kz.iitu.finalexam.repository.json.JsonInviteCodeRepository;
+import kz.iitu.finalexam.repository.json.JsonMenuItemRepository;
+import kz.iitu.finalexam.repository.json.JsonStockRepository;
 import kz.iitu.finalexam.repository.json.JsonTransactionRunner;
 import kz.iitu.finalexam.repository.json.JsonUserRepository;
 
@@ -28,14 +32,18 @@ public class Storage implements AutoCloseable {
 
     private final UserRepository users;
     private final InviteCodeRepository inviteCodes;
+    private final MenuItemRepository menuItems;
+    private final StockRepository stock;
     private final TransactionRunner transactions;
     /** Подключение к БД; null в режиме JSON. */
     private final Database database;
 
-    private Storage(UserRepository users, InviteCodeRepository inviteCodes, TransactionRunner transactions,
-                    Database database) {
+    private Storage(UserRepository users, InviteCodeRepository inviteCodes, MenuItemRepository menuItems,
+                    StockRepository stock, TransactionRunner transactions, Database database) {
         this.users = users;
         this.inviteCodes = inviteCodes;
+        this.menuItems = menuItems;
+        this.stock = stock;
         this.transactions = transactions;
         this.database = database;
     }
@@ -43,6 +51,7 @@ public class Storage implements AutoCloseable {
     /** JSON-файлы в указанной папке. База данных не нужна. */
     public static Storage json(Path dataDirectory) {
         return new Storage(new JsonUserRepository(dataDirectory), new JsonInviteCodeRepository(dataDirectory),
+                new JsonMenuItemRepository(dataDirectory), new JsonStockRepository(dataDirectory),
                 new JsonTransactionRunner(), null);
     }
 
@@ -52,6 +61,7 @@ public class Storage implements AutoCloseable {
         new SchemaInitializer(database).initialize();
         JdbcTransactionRunner transactions = new JdbcTransactionRunner(database.dataSource());
         return new Storage(new JdbcUserRepository(transactions), new JdbcInviteCodeRepository(transactions),
+                new JdbcMenuItemRepository(transactions), new JdbcStockRepository(transactions),
                 transactions, database);
     }
 
@@ -86,6 +96,14 @@ public class Storage implements AutoCloseable {
 
     public InviteCodeRepository getInviteCodes() {
         return inviteCodes;
+    }
+
+    public MenuItemRepository getMenuItems() {
+        return menuItems;
+    }
+
+    public StockRepository getStock() {
+        return stock;
     }
 
     public TransactionRunner getTransactions() {

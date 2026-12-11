@@ -49,3 +49,24 @@ CREATE TABLE IF NOT EXISTS invite_codes (
     CONSTRAINT invite_codes_expiry_after_creation CHECK (expires_at > created_at),
     CONSTRAINT invite_codes_usage_complete CHECK ((used_by IS NULL) = (used_at IS NULL))
 );
+
+-- Позиции меню: базовые напитки и добавки. position задаёт порядок показа (порядок добавления).
+CREATE TABLE IF NOT EXISTS menu_items (
+    code              VARCHAR(32)    PRIMARY KEY,
+    position          SERIAL,
+    type              VARCHAR(16)    NOT NULL CHECK (type IN ('DRINK', 'MILK', 'SYRUP', 'EXTRA_SHOT')),
+    name              VARCHAR(100)   NOT NULL,
+    price             NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
+    calories          INTEGER        NOT NULL CHECK (calories >= 0),
+    prep_time_seconds INTEGER        NOT NULL CHECK (prep_time_seconds >= 0),
+    available         BOOLEAN        NOT NULL DEFAULT TRUE,
+    -- коды ингредиентов через запятую, без которых позицию нельзя заказать
+    ingredients       VARCHAR(300)   NOT NULL
+);
+
+-- Остатки склада. Название и единица ингредиента берутся из кода (enum Ingredient).
+CREATE TABLE IF NOT EXISTS inventory (
+    ingredient VARCHAR(32) PRIMARY KEY,
+    amount     INTEGER     NOT NULL CHECK (amount >= 0),
+    threshold  INTEGER     NOT NULL CHECK (threshold >= 0)
+);

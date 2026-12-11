@@ -42,7 +42,7 @@ final class TestDatabase implements AutoCloseable {
     }
 
     void clearTables() {
-        execute("TRUNCATE invite_codes, users");
+        execute("TRUNCATE invite_codes, users, menu_items, inventory");
     }
 
     void execute(String sql) {

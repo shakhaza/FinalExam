@@ -29,7 +29,7 @@ import java.util.Map;
 
 public class DashboardController {
 
-    // ===== FXML өрістері =====
+
     @FXML private TilePane productContainer;
     @FXML private VBox cartContainer;
     @FXML private Label totalLabel;
@@ -41,12 +41,12 @@ public class DashboardController {
     @FXML private VBox sidebar;
     @FXML private Button menuToggle;
 
-    // ===== сайдбар =====
+
     private static final double SIDEBAR_WIDTH = 210;
     private boolean sidebarOpen = false;
     private Timeline sidebarAnim;
 
-    // ===== деректер =====
+
     private record Product(String name, int stock, double price, String imagePath) {}
 
     private static class CartItem {
@@ -65,12 +65,12 @@ public class DashboardController {
     private final List<Product> products = new ArrayList<>();
     private final Map<String, CartItem> cart = new LinkedHashMap<>();
 
-    // ===== initialize =====
+
     @FXML
     public void initialize() {
         setupSidebar();
 
-        // демо өнімдер (өз деректеріңе ауыстыра аласың)
+
         products.add(new Product("Caramel Cappuccino", 24, 2450, "/images/cappuccino.png"));
         products.add(new Product("Americano Coffee", 0, 3100, "/images/americano.png"));
         products.add(new Product("Caramel Milk Coffee", 10, 4800, "/images/caramel.png"));
@@ -87,13 +87,13 @@ public class DashboardController {
         renderCart();
     }
 
-    // ===== сайдбар баптау =====
+
     private void setupSidebar() {
-        // ені анимацияланғанда min/max та бірге өзгерсін
+
         sidebar.minWidthProperty().bind(sidebar.prefWidthProperty());
         sidebar.maxWidthProperty().bind(sidebar.prefWidthProperty());
 
-        // панель жиналғанда ішіндегі мәтін қысылмай, тек қиылсын
+
         Rectangle clip = new Rectangle();
         clip.widthProperty().bind(sidebar.widthProperty());
         clip.heightProperty().bind(sidebar.heightProperty());
@@ -122,7 +122,7 @@ public class DashboardController {
         menuToggle.setText(sidebarOpen ? "✕  Menu" : "☰  Menu");
     }
 
-    // ===== өнімдер =====
+
     private void renderProducts(String filter) {
         productContainer.getChildren().clear();
         String f = filter == null ? "" : filter.trim().toLowerCase();
@@ -147,7 +147,7 @@ public class DashboardController {
         card.getStyleClass().add("product-card");
         card.setPrefWidth(250);
 
-        // жоғарғы жол: сурет + атау/қалдық/баға
+
         ImageView iv = new ImageView(image);
         iv.setFitWidth(64);
         iv.setFitHeight(64);
@@ -164,7 +164,7 @@ public class DashboardController {
         priceL.getStyleClass().add("product-price");
         HBox top = new HBox(12, iv, new VBox(3, nameL, stockL, priceL));
 
-        // саны
+
         int[] qty = {1};
         Label qtyL = new Label("1");
         Button minus = new Button("−");
@@ -182,7 +182,7 @@ public class DashboardController {
         Label amountCap = new Label("Саны");
         amountCap.getStyleClass().add("field-caption");
 
-        // өлшем S / M / L
+
         ToggleGroup sizeGroup = new ToggleGroup();
         HBox sizeBox = new HBox(6);
         for (String s : new String[]{"S", "M", "L"}) {
@@ -192,7 +192,7 @@ public class DashboardController {
             if (s.equals("M")) tb.setSelected(true);
             sizeBox.getChildren().add(tb);
         }
-        // бір өлшем әрқашан таңдаулы болсын
+
         sizeGroup.selectedToggleProperty().addListener((obs, old, now) -> {
             if (now == null) old.setSelected(true);
         });
@@ -203,7 +203,7 @@ public class DashboardController {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox options = new HBox(new VBox(6, amountCap, qtyBox), spacer, new VBox(6, sizeCap, sizeBox));
 
-        // қосу батырмасы
+
         Button add = new Button(stock > 0 ? "Себетке қосу" : "Сатылып кетті");
         add.getStyleClass().add("add-button");
         add.setMaxWidth(Double.MAX_VALUE);
@@ -217,7 +217,7 @@ public class DashboardController {
         return card;
     }
 
-    // ===== себет =====
+
     private void addToCart(String name, double price, int amount, String size) {
         String key = name + "|" + size;
         CartItem item = cart.get(key);

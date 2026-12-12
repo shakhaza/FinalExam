@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<StackPane styleClass="main-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="kz.iitu.finalexam.controller.LoginController">
+
+    <VBox maxWidth="400" prefHeight="374.0" prefWidth="318.0" spacing="14" styleClass="login-card">
+
+        <Label styleClass="logo" text="FINAL EXAM" textAlignment="CENTER">
+         <font>
+            <Font size="16.0" />
+         </font></Label>
+
+        <Label fx:id="titleLabel" styleClass="section-title" text="Welcome back!" />
+
+        <Label styleClass="secondary-text" text="Login to your account" />
+
+        <TextField fx:id="fullNameField" managed="false" promptText="Full name" styleClass="search-field" visible="false" />
+
+        <TextField fx:id="loginField" promptText="Email" styleClass="search-field" />
+
+        <PasswordField fx:id="passwordField" promptText="Password" styleClass="search-field" />
+
+        <PasswordField fx:id="repeatField" managed="false" promptText="Repeat password" styleClass="search-field" visible="false" />
+
+        <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" />
+
+        <Button maxWidth="Infinity" onAction="#onLogin" styleClass="order-button" text="Login" />
+
+        <Button maxWidth="Infinity" onAction="#onRegister" styleClass="add-button" text="Create account" />
+
+        <Label styleClass="secondary-text" text="Welcome to our application" />
+
+    </VBox>
+
+</StackPane>

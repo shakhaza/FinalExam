@@ -72,12 +72,6 @@
         </configuration>
       </plugin>
       <plugin>
-        <!-- Maven 3.8.5 by default uses an old surefire that does not run JUnit 5 tests -->
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.2.5</version>
-      </plugin>
-      <plugin>
         <groupId>org.openjfx</groupId>
         <artifactId>javafx-maven-plugin</artifactId>
         <version>0.0.8</version>

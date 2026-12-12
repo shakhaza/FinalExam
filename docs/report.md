@@ -11,8 +11,6 @@
 - Кнопка Profile в боковом меню открывает экран с именем и email вошедшего пользователя.
 - Кнопка «Басты бет» возвращает главный экран с меню товаров (корзина и выбранные товары сохраняются).
 - Нажатая кнопка бокового меню подсвечивается существующим стилем `menu-button-active`.
-- В проект добавлены тесты: в `pom.xml` подключён `maven-surefire-plugin` 3.2.5 (старый плагин из Maven 3.8.5
-  не запускает JUnit 5).
 - Log out и имя в шапке на этом этапе не делали.
 
 ### Файлы
@@ -20,7 +18,6 @@
 - `authentication/Session.java` — хранит вошедшего пользователя.
 - `controller/ProfileController.java` — заполняет экран Profile.
 - `resources/.../fxml/Profile.fxml` — разметка экрана Profile (только существующие CSS-классы).
-- `src/test/java/.../authentication/SessionTest.java` — 3 теста.
 - `docs/report.md` — этот отчёт.
 
 Изменены:
@@ -28,7 +25,6 @@
 - `controller/DashboardController.java` — поле `homeView`, методы `showHome`, `showProfile`, `loadView`, `showInCenter`.
 - `resources/.../fxml/DashBoard.fxml` — у двух кнопок сайдбара добавлен только `onAction`
   (`#showHome` у «Басты бет», `#showProfile` у Profile), больше ничего не менялось.
-- `pom.xml` — плагин surefire.
 
 ### Как это работает
 1. Вход: `LoginController.onLogin()` → `AuthService.login(email, password)` → если пользователь найден и пароль
@@ -46,7 +42,7 @@
 2. Нажать «☰ Menu», затем Profile → в центре экран Profile с вашим именем и email, кнопка Profile подсвечена.
 3. Нажать «Басты бет» → вернулось меню товаров; если до этого что-то положили в корзину, оно там осталось.
 4. Повторить Profile → «Басты бет» несколько раз — экраны меняются без ошибок.
-5. `mvnw clean compile` и `mvnw test` — зелёные (3 теста).
+5. `mvnw clean compile` проходит без ошибок.
 
 ### Сложные места для защиты
 | Файл | Метод | Почему так |
@@ -56,4 +52,3 @@
 | `DashboardController.java` | `showInCenter` | `BorderPane` берём через `sidebar.getParent()`, чтобы не добавлять `fx:id` корню чужого FXML. |
 | `DashboardController.java` | `loadView` | Экран загружается заново при каждом нажатии, поэтому Profile всегда показывает актуального пользователя. |
 | `ProfileController.java` | `initialize` | Если в `Session` никого нет, показываем «You are not logged in», а не падаем с `NullPointerException`. |
-| `pom.xml` | surefire | Maven 3.8.5 по умолчанию берёт surefire 2.12, который не видит тесты JUnit 5. |

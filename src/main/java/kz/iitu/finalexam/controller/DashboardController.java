@@ -15,15 +15,8 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.control.Toggle;
 
-import kz.iitu.finalexam.Service.OrdersService;
-import kz.iitu.finalexam.authentication.Session;
-import kz.iitu.finalexam.model.Order;
-import kz.iitu.finalexam.model.OrderItem;
-import kz.iitu.finalexam.repository.OrderRepository;
-
 import java.io.IOException;
 import java.io.InputStream;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -97,8 +90,6 @@ public class DashboardController {
     // Исходный центр главного экрана (меню товаров); запоминаем, чтобы «Басты бет» мог его вернуть
     private Node homeView;
 
-    private OrdersService ordersService = new OrdersService(new OrderRepository());
-
 
     @FXML
     public void initialize() {
@@ -124,58 +115,15 @@ public class DashboardController {
 
                     @Override
                     public void handle(ActionEvent event) {
-                        placeOrder();
+
+                        cart.clear();
+
+                        renderCart();
                     }
                 }
         );
 
         renderCart();
-    }
-
-
-    // Кнопка ORDERING: сохраняем заказ вошедшего пользователя в базе и очищаем корзину
-    private void placeOrder() {
-        try {
-            Order order = ordersService.placeOrder(Session.getCurrentUser(), cartToOrderItems());
-
-            cart.clear();
-            renderCart();
-            orderNumberLabel.setText(order.getNumber());
-            showAlert(Alert.AlertType.INFORMATION, "Your order " + order.getNumber() + " is accepted. Total: " + order.getTotal() + " ₸");
-
-        } catch (IllegalStateException e) {
-            showAlert(Alert.AlertType.WARNING, e.getMessage());
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Database error! The order was not saved.");
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Configuration file error!");
-        }
-    }
-
-
-    // Переводит корзину в позиции заказа; цены в корзине double, в заказе — целые тенге
-    private ArrayList<OrderItem> cartToOrderItems() {
-        ArrayList<OrderItem> items = new ArrayList<>();
-
-        for (Map.Entry<String, CartItem> entry : cart.entrySet()) {
-            CartItem cartItem = entry.getValue();
-            int unitPrice = (int) Math.round(cartItem.price);
-            items.add(new OrderItem(cartItem.name, cartItem.size, cartItem.amount, unitPrice));
-        }
-        return items;
-    }
-
-
-    private void showAlert(Alert.AlertType type, String text) {
-        Alert alert = new Alert(type);
-        alert.setTitle("Coffee House");
-        alert.setHeaderText(null);
-        alert.setContentText(text);
-        alert.showAndWait();
     }
 
 
@@ -241,24 +189,6 @@ public class DashboardController {
     @FXML
     private void showProfile(ActionEvent event) {
         Node view = loadView("Profile.fxml");
-        if (view != null)
-            showInCenter(view, event);
-    }
-
-
-    // Кнопка Ordery: активные заказы пользователя
-    @FXML
-    private void showOrders(ActionEvent event) {
-        Node view = loadView("Orders.fxml");
-        if (view != null)
-            showInCenter(view, event);
-    }
-
-
-    // Кнопка History: завершённые и отменённые заказы
-    @FXML
-    private void showHistory(ActionEvent event) {
-        Node view = loadView("History.fxml");
         if (view != null)
             showInCenter(view, event);
     }

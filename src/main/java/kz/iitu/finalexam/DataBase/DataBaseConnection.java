@@ -12,12 +12,12 @@ public class DataBaseConnection {
 
     public static Connection getConnection() throws IOException, SQLException {
         Properties props = new Properties();
-        try (FileReader reader = new FileReader("db.properties", StandardCharsets.UTF_8)) {
+        try (FileReader reader = new FileReader("database.properties", StandardCharsets.UTF_8)) {
             props.load(reader);
         }
         return DriverManager.getConnection(
-                props.getProperty("db.url"),
-                props.getProperty("db.user"),
-                props.getProperty("db.password"));
+                props.getProperty("database.url"),
+                props.getProperty("database.user"),
+                props.getProperty("database.password"));
     }
 }

@@ -1,7 +1,9 @@
 package kz.iitu.finalexam.controller;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -13,6 +15,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.control.Toggle;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -84,10 +87,14 @@ public class DashboardController {
 
     private Map<String, CartItem> cart = new LinkedHashMap<>();
 
+    // Исходный центр главного экрана (меню товаров); запоминаем, чтобы «Басты бет» мог его вернуть
+    private Node homeView;
+
 
     @FXML
     public void initialize() {
         setupSidebar();
+        homeView = ((BorderPane) sidebar.getParent()).getCenter();
         addProducts();
         renderProducts("");
 
@@ -168,6 +175,47 @@ public class DashboardController {
 
             menuToggle.setText("☰ Menu");
         }
+    }
+
+
+    // Кнопка «Басты бет»: возвращаем в центр исходный экран с меню товаров
+    @FXML
+    private void showHome(ActionEvent event) {
+        showInCenter(homeView, event);
+    }
+
+
+    // Кнопка Profile: загружаем Profile.fxml и ставим его в центр
+    @FXML
+    private void showProfile(ActionEvent event) {
+        Node view = loadView("Profile.fxml");
+        if (view != null)
+            showInCenter(view, event);
+    }
+
+
+    // Загружает экран из папки fxml; если файл не загрузился, пишем ошибку в консоль и возвращаем null
+    private Node loadView(String fileName) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/" + fileName));
+            return loader.load();
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+
+    // Ставит экран в центр BorderPane и переносит подсветку на нажатую кнопку сайдбара
+    private void showInCenter(Node view, ActionEvent event) {
+        BorderPane mainPane = (BorderPane) sidebar.getParent();
+        mainPane.setCenter(view);
+
+        for (int i = 0; i < sidebar.getChildren().size(); i++)
+            sidebar.getChildren().get(i).getStyleClass().remove("menu-button-active");
+
+        Button pressedButton = (Button) event.getSource();
+        pressedButton.getStyleClass().add("menu-button-active");
     }
 
 

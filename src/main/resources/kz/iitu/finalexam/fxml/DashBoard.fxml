@@ -29,11 +29,11 @@
 
     <left>
         <VBox fx:id="sidebar" prefWidth="0" spacing="8" styleClass="sidebar">
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button, menu-button-active" text="◉   Басты бет"/>
+            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button, menu-button-active" text="◉   Басты бет" onAction="#showHome"/>
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="◷   History"/>
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="▭   Ordery"/>
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="?   Ақпарат / FAQ"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="☺   Profile"/>
+            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="☺   Profile" onAction="#showProfile"/>
 
             <Region VBox.vgrow="ALWAYS"/>
 

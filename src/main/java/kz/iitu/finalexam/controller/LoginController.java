@@ -10,6 +10,7 @@ import javafx.stage.Stage;
 
 import kz.iitu.finalexam.authentication.AuthService;
 import kz.iitu.finalexam.authentication.PasswordService;
+import kz.iitu.finalexam.authentication.Session;
 import kz.iitu.finalexam.model.User;
 import kz.iitu.finalexam.repository.UserRepository;
 
@@ -114,6 +115,7 @@ public class LoginController {
         try {
             User user = authService.login(email, password);
             if (user != null) {
+                Session.login(user);
 
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/DashBoard.fxml"));
 

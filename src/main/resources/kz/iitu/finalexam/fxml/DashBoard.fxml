@@ -11,33 +11,101 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.TilePane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 
 <BorderPane prefHeight="760" prefWidth="1280" styleClass="main-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="kz.iitu.finalexam.controller.DashboardController">
 
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="header">
-            <Button fx:id="menuToggle" onAction="#toggleSidebar" styleClass="menu-toggle" text="☰  Menu"/>
-            <Label minWidth="150" styleClass="logo" text="☕ Coffee House"/>
-            <TextField fx:id="searchField" prefWidth="320" promptText="Кофе іздеу..." styleClass="search-field"/>
+
+
+            <StackPane fx:id="logoContainer"
+                       prefWidth="180"
+                       prefHeight="60"
+                       styleClass="logo-container">
+
+                <VBox alignment="CENTER" spacing="0">
+
+                    <Label fx:id="logoTop"
+                           text="☕ Coffee"
+                           styleClass="logo-part"/>
+
+                    <Label fx:id="logoBottom"
+                           text="House"
+                           styleClass="logo-part"/>
+
+                </VBox>
+
+                <Button fx:id="logoMenuButton"
+                        text="MENU"
+                        visible="false"
+                        opacity="0"
+                        onAction="#toggleSidebar"
+                        styleClass="logo-menu-button"/>
+
+            </StackPane>
+
+
+
+
+            <TextField fx:id="searchField" prefWidth="320" promptText="What would you like..." styleClass="search-field"/>
             <Region HBox.hgrow="ALWAYS"/>
+
+
+
+
+            <StackPane fx:id="basketToggle"
+                       prefWidth="110"
+                       prefHeight="55"
+                       styleClass="basket-toggle">
+
+                <HBox fx:id="basketText" alignment="CENTER" spacing="0">
+
+                    <Label fx:id="basketLeft" text="BAS"
+                           styleClass="basket-text"/>
+
+                    <Label fx:id="basketRight" text="KET"
+                           styleClass="basket-text"/>
+
+                </HBox>
+
+                <ImageView fx:id="basketIcon"
+                           fitWidth="32"
+                           fitHeight="32"
+                           visible="false"
+                           opacity="0">
+                    <image>
+                        <Image url="@../images/korzina.jpeg"/>
+                    </image>
+                </ImageView>
+
+            </StackPane>
+
+
+
+
+
+
             <Label styleClass="icon-label" text="🔔"/>
-            <Label styleClass="user-chip" text="👤 Қонақ  ⌄"/>
+            <Label styleClass="user-chip" text="👤 Guest  ⌄"/>
         </HBox>
     </top>
 
 
     <left>
         <VBox fx:id="sidebar" prefWidth="0" spacing="8" styleClass="sidebar">
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button, menu-button-active" text="◉   Басты бет"/>
+            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button, menu-button-active" text="◉   Main"/>
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="◷   History"/>
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="▭   Ordery"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="?   Ақпарат / FAQ"/>
+            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="?   Info / FAQ"/>
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="☺   Profile"/>
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="⏻   Шығу"/>
+            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="⏻   Log out"/>
         </VBox>
     </left>
 
@@ -51,12 +119,89 @@
                 <fx:define>
                     <ToggleGroup fx:id="categoryGroup"/>
                 </fx:define>
-                <ToggleButton selected="true" styleClass="category-button" text="🍽  ALL" toggleGroup="$categoryGroup"/>
-                <ToggleButton styleClass="category-button" text="☕  Coffee" toggleGroup="$categoryGroup"/>
-                <ToggleButton styleClass="category-button" text="🍵  Tea" toggleGroup="$categoryGroup"/>
-                <ToggleButton styleClass="category-button" text="🍰  Dessert" toggleGroup="$categoryGroup"/>
-                <ToggleButton styleClass="category-button" text="🍟  Snack" toggleGroup="$categoryGroup"/>
-                <ToggleButton styleClass="category-button" text="🍦  Ice cream" toggleGroup="$categoryGroup"/>
+                <ToggleButton selected="true"
+                              styleClass="category-button"
+                              text="ALL"
+                              toggleGroup="$categoryGroup">
+
+                    <graphic>
+                        <ImageView fitWidth="25" fitHeight="25">
+                            <image>
+                                <Image url="@../images/korzina.jpeg"/>
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </ToggleButton>
+
+
+                <ToggleButton styleClass="category-button"
+                              text="Coffee"
+                              toggleGroup="$categoryGroup">
+
+                    <graphic>
+                        <ImageView fitWidth="25" fitHeight="25">
+                            <image>
+                                <Image url="@../images/coffee.jpeg"/>
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </ToggleButton>
+
+
+                <ToggleButton styleClass="category-button"
+                              text="Tea"
+                              toggleGroup="$categoryGroup">
+
+                    <graphic>
+                        <ImageView fitWidth="25" fitHeight="25">
+                            <image>
+                                <Image url="@../images/tea.jpeg"/>
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </ToggleButton>
+
+
+                <ToggleButton styleClass="category-button"
+                              text="Dessert"
+                              toggleGroup="$categoryGroup">
+
+                    <graphic>
+                        <ImageView fitWidth="25" fitHeight="25">
+                            <image>
+                                <Image url="@../images/dessert.jpeg"/>
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </ToggleButton>
+
+
+                <ToggleButton styleClass="category-button"
+                              text="Snack"
+                              toggleGroup="$categoryGroup">
+
+                    <graphic>
+                        <ImageView fitWidth="25" fitHeight="25">
+                            <image>
+                                <Image url="@../images/snack.jpeg"/>
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </ToggleButton>
+
+
+                <ToggleButton styleClass="category-button"
+                              text="Ice cream"
+                              toggleGroup="$categoryGroup">
+
+                    <graphic>
+                        <ImageView fitWidth="25" fitHeight="25">
+                            <image>
+                                <Image url="@../images/icecream.jpeg"/>
+                            </image>
+                        </ImageView>
+                    </graphic>
+                </ToggleButton>
             </HBox>
 
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="product-scroll" VBox.vgrow="ALWAYS">
@@ -67,12 +212,15 @@
 
 
     <right>
-        <VBox prefWidth="360" spacing="16" styleClass="cart-panel">
+        <VBox fx:id="cartPanel"
+              prefWidth="360"
+              spacing="16"
+              styleClass="cart-panel">
 
             <HBox alignment="CENTER_LEFT">
-                <Label styleClass="section-title" text="Сіздің заказыңыз"/>
+                <Label styleClass="section-title" text="Your order"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="orderNumberLabel" prefHeight="17.0" prefWidth="107.0" styleClass="secondary-text" text="#234199"/>
+                <Label fx:id="orderNumberLabel" prefHeight="17.0" prefWidth="107.0" styleClass="secondary-text" text=" "/>
             </HBox>
 
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="product-scroll" VBox.vgrow="ALWAYS">

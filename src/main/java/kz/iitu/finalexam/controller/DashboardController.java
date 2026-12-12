@@ -19,6 +19,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import javafx.scene.input.MouseEvent;
+import javafx.animation.TranslateTransition;
+import javafx.animation.FadeTransition;
+import javafx.util.Duration;
+
+import javafx.scene.input.MouseEvent;
+
+import javafx.animation.Timeline;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+
+
+
+
 public class DashboardController {
 
     @FXML
@@ -45,8 +59,43 @@ public class DashboardController {
     @FXML
     private VBox sidebar;
 
+
     @FXML
-    private Button menuToggle;
+    private StackPane logoContainer;
+
+    @FXML
+    private Label logoTop;
+
+    @FXML
+    private Label logoBottom;
+
+    @FXML
+    private Button logoMenuButton;
+
+    @FXML
+    private VBox cartPanel;
+
+    @FXML
+    private StackPane basketToggle;
+
+    @FXML
+    private HBox basketText;
+
+    @FXML
+    private Label basketLeft;
+
+    @FXML
+    private Label basketRight;
+
+    @FXML
+    private ImageView basketIcon;
+
+
+
+
+
+
+    private boolean basketOpen = true;
 
 
     private class Product {
@@ -88,6 +137,10 @@ public class DashboardController {
     @FXML
     public void initialize() {
         setupSidebar();
+        setupLogoAnimation();
+        setupBasketAnimation();
+        cartPanel.setMinWidth(0);
+        cartPanel.setMaxWidth(360);
         addProducts();
         renderProducts("");
 
@@ -128,6 +181,193 @@ public class DashboardController {
     }
 
 
+
+    private void setupLogoAnimation() {
+
+        logoContainer.setOnMouseEntered(
+                new EventHandler<MouseEvent>() {
+
+                    @Override
+                    public void handle(MouseEvent event) {
+
+                        TranslateTransition topAnimation =
+                                new TranslateTransition(
+                                        Duration.millis(300), logoTop
+                                );
+
+                        topAnimation.setToY(-18);
+
+                        TranslateTransition bottomAnimation =
+                                new TranslateTransition(
+                                        Duration.millis(300), logoBottom
+                                );
+
+                        bottomAnimation.setToY(18);
+
+                        FadeTransition showMenu =
+                                new FadeTransition(
+                                        Duration.millis(300), logoMenuButton
+                                );
+
+                        logoMenuButton.setVisible(true);
+                        showMenu.setToValue(1);
+
+                        topAnimation.play();
+                        bottomAnimation.play();
+                        showMenu.play();
+                    }
+                }
+        );
+
+
+        logoContainer.setOnMouseExited(
+                new EventHandler<MouseEvent>() {
+
+                    @Override
+                    public void handle(MouseEvent event) {
+
+                        TranslateTransition topAnimation =
+                                new TranslateTransition(
+                                        Duration.millis(300), logoTop
+                                );
+
+                        topAnimation.setToY(0);
+
+                        TranslateTransition bottomAnimation =
+                                new TranslateTransition(
+                                        Duration.millis(300), logoBottom
+                                );
+
+                        bottomAnimation.setToY(0);
+
+                        FadeTransition hideMenu =
+                                new FadeTransition(
+                                        Duration.millis(300), logoMenuButton
+                                );
+
+                        hideMenu.setToValue(0);
+
+                        topAnimation.play();
+                        bottomAnimation.play();
+                        hideMenu.play();
+
+                        hideMenu.setOnFinished(
+                                new EventHandler<ActionEvent>() {
+
+                                    @Override
+                                    public void handle(ActionEvent event) {
+                                        logoMenuButton.setVisible(false);
+                                    }
+                                }
+                        );
+                    }
+                }
+        );
+    }
+
+
+
+
+
+    private void setupBasketAnimation() {
+
+        basketToggle.setOnMouseEntered(
+                new EventHandler<MouseEvent>() {
+
+                    @Override
+                    public void handle(MouseEvent event) {
+
+                        TranslateTransition left =
+                                new TranslateTransition(
+                                        Duration.millis(300), basketLeft
+                                );
+
+                        left.setToX(-15);
+
+                        TranslateTransition right =
+                                new TranslateTransition(
+                                        Duration.millis(300), basketRight
+                                );
+
+                        right.setToX(15);
+
+                        FadeTransition show =
+                                new FadeTransition(
+                                        Duration.millis(300), basketIcon
+                                );
+
+                        basketIcon.setVisible(true);
+                        show.setToValue(1);
+
+                        left.play();
+                        right.play();
+                        show.play();
+                    }
+                }
+        );
+
+
+        basketToggle.setOnMouseExited(
+                new EventHandler<MouseEvent>() {
+
+                    @Override
+                    public void handle(MouseEvent event) {
+
+                        TranslateTransition left =
+                                new TranslateTransition(
+                                        Duration.millis(300), basketLeft
+                                );
+
+                        left.setToX(0);
+
+                        TranslateTransition right =
+                                new TranslateTransition(
+                                        Duration.millis(300), basketRight
+                                );
+
+                        right.setToX(0);
+
+                        FadeTransition hide =
+                                new FadeTransition(
+                                        Duration.millis(300), basketIcon
+                                );
+
+                        hide.setToValue(0);
+
+                        left.play();
+                        right.play();
+                        hide.play();
+
+                        hide.setOnFinished(
+                                new EventHandler<ActionEvent>() {
+
+                                    @Override
+                                    public void handle(ActionEvent event) {
+                                        basketIcon.setVisible(false);
+                                    }
+                                }
+                        );
+                    }
+                }
+        );
+
+
+        basketToggle.setOnMouseClicked(
+                new EventHandler<MouseEvent>() {
+
+                    @Override
+                    public void handle(MouseEvent event) {
+                        toggleBasket();
+                    }
+                }
+        );
+    }
+
+
+
+
+
+
     private void setupSidebar() {
         Rectangle clip = new Rectangle();
         clip.widthProperty().bind(sidebar.widthProperty());
@@ -158,17 +398,62 @@ public class DashboardController {
             sidebar.setMinWidth(210);
             sidebar.setMaxWidth(210);
 
-            menuToggle.setText("✕ Menu");
 
         } else {
 
             sidebar.setPrefWidth(0);
             sidebar.setMinWidth(0);
             sidebar.setMaxWidth(0);
-
-            menuToggle.setText("☰ Menu");
         }
     }
+
+
+    private void toggleBasket() {
+
+        Timeline animation;
+
+        if (basketOpen) {
+
+            animation = new Timeline(
+
+                    new KeyFrame(
+                            Duration.ZERO,
+                            new KeyValue(cartPanel.prefWidthProperty(), 360),
+                            new KeyValue(cartPanel.maxWidthProperty(), 360)
+                    ),
+
+                    new KeyFrame(
+                            Duration.millis(350),
+                            new KeyValue(cartPanel.prefWidthProperty(), 0),
+                            new KeyValue(cartPanel.maxWidthProperty(), 0)
+                    )
+            );
+
+            basketOpen = false;
+
+        } else {
+
+            animation = new Timeline(
+
+                    new KeyFrame(
+                            Duration.ZERO,
+                            new KeyValue(cartPanel.prefWidthProperty(), 0),
+                            new KeyValue(cartPanel.maxWidthProperty(), 0)
+                    ),
+
+                    new KeyFrame(
+                            Duration.millis(350),
+                            new KeyValue(cartPanel.prefWidthProperty(), 360),
+                            new KeyValue(cartPanel.maxWidthProperty(), 360)
+                    )
+            );
+
+            basketOpen = true;
+        }
+
+        animation.play();
+    }
+
 
 
     private void renderProducts(String filter) {
@@ -234,7 +519,7 @@ public class DashboardController {
         nameLabel.getStyleClass().add("product-name");
 
 
-        Label stockLabel = new Label(stock + " қалды");
+        Label stockLabel = new Label(stock + " remain");
         stockLabel.getStyleClass().add("product-stock");
 
 
@@ -251,68 +536,13 @@ public class DashboardController {
         top.getChildren().addAll(imageView, productInfo);
 
 
-        int[] quantity = {1};
-        Label quantityLabel = new Label("1");
-
-        Button minus = new Button("-");
-        Button plus = new Button("+");
-
-        minus.getStyleClass().add("qty-minus");
-        plus.getStyleClass().add("qty-plus");
 
 
-        minus.setOnAction(
-                new EventHandler<ActionEvent>() {
-
-                    @Override
-                    public void handle(ActionEvent event) {
-
-                        if (quantity[0] > 1) {
-
-                            quantity[0]--;
-
-                            quantityLabel.setText(
-                                    String.valueOf(quantity[0])
-                            );
-                        }
-                    }
-                }
-        );
+//        minus.getStyleClass().add("qty-minus");
+//        plus.getStyleClass().add("qty-plus");
 
 
-        plus.setOnAction(
-                new EventHandler<ActionEvent>() {
 
-                    @Override
-                    public void handle(ActionEvent event) {
-                        if (quantity[0] < stock) {
-                            quantity[0]++;
-                            quantityLabel.setText(
-                                    String.valueOf(quantity[0])
-                            );
-                        }
-                    }
-                }
-        );
-
-
-        HBox quantityBox = new HBox(10);
-
-        quantityBox.setAlignment(Pos.CENTER_LEFT);
-
-        quantityBox.getChildren().addAll(minus, quantityLabel, plus);
-
-        Label amountCaption = new Label("Amount");
-
-        amountCaption.getStyleClass().add("field-caption");
-
-
-        VBox quantitySection = new VBox(6);
-
-        quantitySection.getChildren().addAll(
-                amountCaption,
-                quantityBox
-        );
 
 
         ToggleGroup sizeGroup = new ToggleGroup();
@@ -351,7 +581,7 @@ public class DashboardController {
         );
 
 
-        Label sizeCaption = new Label("Өлшемі");
+        Label sizeCaption = new Label("size");
         sizeCaption.getStyleClass().add("field-caption");
 
 
@@ -362,17 +592,63 @@ public class DashboardController {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox options = new HBox();
-        options.getChildren().addAll(quantitySection, spacer, sizeSection
+        options.getChildren().addAll(spacer, sizeSection
         );
 
+
+        Button minus = new Button("-");
+        minus.getStyleClass().add("qty-minus");
 
         Button addButton;
 
         if (stock > 0)
             addButton = new Button("Add to Cart");
         else
-            addButton = new Button("Сатылып кетті");
+            addButton = new Button("Has been sold");
 
+        addButton.getStyleClass().add("add-button");
+        addButton.setMaxWidth(Double.MAX_VALUE);
+        addButton.setDisable(stock <= 0);
+
+        minus.setOnAction(
+                new EventHandler<ActionEvent>() {
+
+                    @Override
+                    public void handle(ActionEvent event) {
+
+                        ToggleButton selectedButton =
+                                (ToggleButton) sizeGroup.getSelectedToggle();
+
+                        String size = selectedButton.getText();
+
+                        removeFromCart(name, size);
+                    }
+                }
+        );
+
+        addButton.setOnAction(
+                new EventHandler<ActionEvent>() {
+
+                    @Override
+                    public void handle(ActionEvent event) {
+
+                        ToggleButton selectedButton =
+                                (ToggleButton) sizeGroup.getSelectedToggle();
+
+                        String size = selectedButton.getText();
+
+                        addToCart(name, price, 1, size);
+                    }
+                }
+        );
+
+        HBox buttons = new HBox(8);
+
+        buttons.setAlignment(Pos.CENTER);
+
+        buttons.getChildren().addAll(minus, addButton);
+
+        HBox.setHgrow(addButton, Priority.ALWAYS);
 
         addButton.getStyleClass().add("add-button");
         addButton.setMaxWidth(Double.MAX_VALUE);
@@ -384,13 +660,13 @@ public class DashboardController {
                                   public void handle(ActionEvent event) {
                                       ToggleButton selectedButton = (ToggleButton) sizeGroup.getSelectedToggle();
                                       String size = selectedButton.getText();
-                                      addToCart(name, price, quantity[0], size);
+                                      addToCart(name, price, 1, size);
                                   }
                               }
         );
 
 
-        card.getChildren().addAll(top, options, addButton);
+        card.getChildren().addAll(top, options, buttons);
         return card;
     }
 
@@ -415,10 +691,29 @@ public class DashboardController {
     }
 
 
+    private void removeFromCart(String name, String size) {
+
+        String key = name + "|" + size;
+
+        CartItem item = cart.get(key);
+
+        if (item != null) {
+
+            if (item.amount > 1) {
+                item.amount--;
+            } else {
+                cart.remove(key);
+            }
+
+            renderCart();
+        }
+    }
+
+
     private void renderCart() {
         cartContainer.getChildren().clear();
         if (cart.isEmpty()) {
-            Label emptyLabel = new Label("Корзина әзірге бос");
+            Label emptyLabel = new Label("The basket is empty");
             emptyLabel.getStyleClass().add("secondary-text");
             cartContainer.getChildren().add(emptyLabel);
         }

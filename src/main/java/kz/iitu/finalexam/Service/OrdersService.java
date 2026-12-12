@@ -2,6 +2,7 @@ package kz.iitu.finalexam.Service;
 
 import kz.iitu.finalexam.model.Order;
 import kz.iitu.finalexam.model.OrderItem;
+import kz.iitu.finalexam.model.Receipt;
 import kz.iitu.finalexam.model.User;
 import kz.iitu.finalexam.repository.OrderRepository;
 
@@ -37,6 +38,11 @@ public class OrdersService {
         orderRepository.save(order);
         startTimer(order);
         return order;
+    }
+
+    // Чек для готового заказа: имя клиента берём у пользователя
+    public Receipt createReceipt(Order order, User user) {
+        return new Receipt(order, user.getFullName());
     }
 
     // Запускает отдельный поток, который через PREPARATION_SECONDS секунд переведёт заказ в Ready.

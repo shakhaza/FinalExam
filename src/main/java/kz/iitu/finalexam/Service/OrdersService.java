@@ -9,16 +9,19 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-// Логика заказов: создать заказ из корзины, получить активные заказы и историю.
+// Логика заказов: создать заказ из корзины, запустить его приготовление, получить активные заказы и историю.
 // Сам SQL здесь не пишем — для этого есть OrderRepository.
 public class OrdersService {
+    // Сколько секунд готовится заказ, пока не станет Ready
+    public static final int PREPARATION_SECONDS = 5;
+
     private OrderRepository orderRepository;
 
     public OrdersService(OrderRepository orderRepository) {
         this.orderRepository = orderRepository;
     }
 
-    // Создаёт заказ для пользователя из позиций корзины и сохраняет его в базе
+    // Создаёт заказ для пользователя из позиций корзины, сохраняет его в базе и запускает таймер приготовления
     public Order placeOrder(User user, ArrayList<OrderItem> items) throws SQLException, IOException {
         if (user == null)
             throw new IllegalStateException("Please log in first");
@@ -32,20 +35,29 @@ public class OrdersService {
 
         order.calculateTotal();
         orderRepository.save(order);
+        startTimer(order);
         return order;
     }
 
-    // Заказы, которые ещё не завершены и не отменены (кнопка Orders)
+    // Запускает отдельный поток, который через PREPARATION_SECONDS секунд переведёт заказ в Ready.
+    // Daemon-поток не мешает закрыть приложение.
+    private void startTimer(Order order) {
+        Thread thread = new Thread(new PreparationTimer(order, orderRepository, PREPARATION_SECONDS));
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    // Заказы, которые ещё готовятся — статус Preparing (кнопка Orders)
     public ArrayList<Order> getActiveOrders(int userId) throws SQLException, IOException {
         return filterOrders(orderRepository.findByUserId(userId), true);
     }
 
-    // Завершённые и отменённые заказы (кнопка History)
+    // Готовые заказы — статус Ready (кнопка History)
     public ArrayList<Order> getHistory(int userId) throws SQLException, IOException {
         return filterOrders(orderRepository.findByUserId(userId), false);
     }
 
-    // Оставляет только активные (active = true) или только завершённые (active = false) заказы
+    // Оставляет только активные (active = true) или только готовые (active = false) заказы
     private ArrayList<Order> filterOrders(ArrayList<Order> orders, boolean active) {
         ArrayList<Order> result = new ArrayList<>();
         for (int i = 0; i < orders.size(); i++) {

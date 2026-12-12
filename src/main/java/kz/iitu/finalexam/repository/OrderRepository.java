@@ -54,6 +54,20 @@ public class OrderRepository {
         return orders;
     }
 
+    // Записывает новый статус заказа (его вызывает поток таймера, когда заказ готов)
+    public void updateStatus(int orderId, String status) throws SQLException, IOException {
+        String sql = "UPDATE orders SET status = ? WHERE id = ?";
+
+        try (Connection connection = DataBaseConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setString(1, status);
+            ps.setInt(2, orderId);
+
+            ps.executeUpdate();
+        }
+    }
+
     // Вставляет строку в orders и возвращает id, который выдала база
     private int insertOrder(Connection connection, Order order) throws SQLException {
         String sql = "INSERT INTO orders (user_id, number, status, total, created_at) "

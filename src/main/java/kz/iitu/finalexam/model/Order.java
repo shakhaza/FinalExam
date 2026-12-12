@@ -1,18 +1,18 @@
 package kz.iitu.finalexam.model;
 
+import kz.iitu.finalexam.model.order.OrderState;
+import kz.iitu.finalexam.model.order.PreparingState;
+import kz.iitu.finalexam.model.order.ReadyState;
+
 import java.util.ArrayList;
 
 // Заказ пользователя: номер, статус, сумма, время создания и список позиций.
+// Статус хранится объектом OrderState (паттерн State), а не строкой.
 public class Order {
-    // Статусы заказа (вместо enum — строковые константы)
-    public static final String STATUS_NEW = "New";
-    public static final String STATUS_COMPLETED = "Completed";
-    public static final String STATUS_CANCELLED = "Cancelled";
-
     private int id;
     private int userId;
     private String number;
-    private String status;
+    private OrderState state;
     private int total;
     private String createdAt;
     private ArrayList<OrderItem> items = new ArrayList<>();
@@ -21,15 +21,19 @@ public class Order {
     public Order(int userId, String number) {
         this.userId = userId;
         this.number = number;
-        this.status = STATUS_NEW;
+        this.state = new PreparingState();
     }
 
-    // Заказ, прочитанный из базы
+    // Заказ, прочитанный из базы. Статус из базы превращаем в объект состояния:
+    // "Ready" — ReadyState, всё остальное (в том числе старый "New") — PreparingState
     public Order(int id, int userId, String number, String status, int total, String createdAt) {
         this.id = id;
         this.userId = userId;
         this.number = number;
-        this.status = status;
+        if (OrderState.READY.equals(status))
+            this.state = new ReadyState();
+        else
+            this.state = new PreparingState();
         this.total = total;
         this.createdAt = createdAt;
     }
@@ -48,9 +52,22 @@ public class Order {
         return total;
     }
 
-    // Активный заказ — тот, который ещё не завершён и не отменён
-    public boolean isActive() {
-        return !status.equals(STATUS_COMPLETED) && !status.equals(STATUS_CANCELLED);
+    // Статус меняет поток таймера (PreparationTimer), а читает главный поток экрана.
+    // Поэтому три метода со статусом synchronized: пока один поток меняет state, другой его не читает.
+
+    // Активный заказ — тот, который ещё готовится
+    public synchronized boolean isActive() {
+        return state.isActive();
+    }
+
+    // Название статуса: "Preparing" или "Ready"
+    public synchronized String getStatus() {
+        return state.getName();
+    }
+
+    // Переводит заказ в следующий статус (Preparing -> Ready)
+    public synchronized void moveToNextStatus() {
+        state = state.next();
     }
 
     public int getId() {
@@ -67,10 +84,6 @@ public class Order {
 
     public String getNumber() {
         return number;
-    }
-
-    public String getStatus() {
-        return status;
     }
 
     public int getTotal() {

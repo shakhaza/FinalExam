@@ -42,3 +42,4 @@ build/
 /old-backend/
 /data/
 /.idea/dataSources.xml
+/docs/report.md

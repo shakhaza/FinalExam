@@ -2,178 +2,118 @@ package kz.iitu.finalexam.controller;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
-import javafx.stage.Stage;
 
 import kz.iitu.finalexam.authentication.SupabaseAuth;
 import kz.iitu.finalexam.authentication.UserSession;
 
 import java.io.IOException;
-import java.util.Optional;
 
 public class LoginController {
 
     @FXML
-    private Label titleLabel;
-
-    @FXML
-    private TextField fullNameField;
-
-    @FXML
-    private TextField loginField;
+    private TextField emailField;
 
     @FXML
     private PasswordField passwordField;
 
     @FXML
-    private PasswordField repeatField;
-
-    @FXML
     private Label errorLabel;
 
-    private SupabaseAuth supabaseAuth;
-    private boolean registerMode = false;
+    @FXML
+    private Button submitButton;
 
+    private SupabaseAuth supabaseAuth;
 
     public LoginController() {
         supabaseAuth = new SupabaseAuth();
     }
 
+    // Show error message
+    public void showError(String message) {
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+
+    // Open registration page
     @FXML
-    public void initialize() {
-        errorLabel.setText("");
+    public void onRegister() throws IOException {
+
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/kz/iitu/finalexam/fxml/Register.fxml")
+        );
+
+        Parent root = loader.load();
+        submitButton.getScene().setRoot(root);
     }
 
-    // Registration account
-    private void handleRegistration() {
+    // Open verification page
+    private void openVerifyEmail(UserSession userSession) throws IOException {
 
-        String fullName = fullNameField.getText();
-        String email = loginField.getText();
-        String password = passwordField.getText();
-        String repeatPassword = repeatField.getText();
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/kz/iitu/finalexam/fxml/VerifyEmail.fxml")
+        );
 
-        // Check passwords
-        if (fullName.isEmpty() || email.isEmpty() || password.isEmpty() || repeatPassword.isEmpty()) {
-            errorLabel.setText("Please fill in all fields");
-            return;
-        }
+        Parent root = loader.load();
 
-        if (!password.equals(repeatPassword)) {
-            errorLabel.setText("Password do not match!");
-            return;
-        }
+        VerifyEmailController controller = loader.getController();
+        controller.setUserSession(userSession);
 
-        try {
-            supabaseAuth.signUp(fullName, email, password);
-
-            errorLabel.setText("Verifaciton code sent to you email checking");
-
-            TextInputDialog dialog = new TextInputDialog();
-            dialog.setTitle("Email Verifaction");
-            dialog.setHeaderText("Enter your 8-digit code");
-            dialog.setContentText("Verification code");
-
-            Optional<String> result = dialog.showAndWait();
-
-            if (result.isPresent()) {
-                String code = result.get();
-
-                supabaseAuth.verifyOtp(email, code);
-
-                errorLabel.setText("Email verified! You can login now.");
-
-                registerMode = false;
-                titleLabel.setText("Welcome back!");
-
-                fullNameField.setVisible(false);
-                fullNameField.setManaged(false);
-
-                repeatField.setVisible(false);
-                repeatField.setManaged(false);
-
-                fullNameField.clear();
-                loginField.clear();
-                passwordField.clear();
-                repeatField.clear();
-            }
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            errorLabel.setText("Registration or verification failed!");
-        } catch (InterruptedException e) {
-
-            errorLabel.setText("Request interrupted!");
-        }
-
+        submitButton.getScene().setRoot(root);
     }
-
 
     // Login
     @FXML
-    public void onLogin() {
+    public void onSubmit() {
 
-        if (registerMode) {
-            errorLabel.setText("Please finish registration first!");
-            return;
-        }
-
-        String email = loginField.getText();
+        String email = emailField.getText().trim();
         String password = passwordField.getText();
 
         if (email.isEmpty() || password.isEmpty()) {
-            errorLabel.setText("Please enter email and password!");
+            showError("Please fill in all fields!");
+            return;
+        }
+
+        UserSession userSession;
+
+        try {
+            userSession = supabaseAuth.login(email, password);
+
+            System.out.println("Password verified!");
+
+        } catch (IOException e) {
+            showError("Check your email, password or connection.");
+            return;
+        } catch (InterruptedException e) {
+            showError("Request interrupted!");
             return;
         }
 
         try {
-            UserSession userSession  = supabaseAuth.login(email,password);
-            System.out.println("Login successful!");
-            System.out.println("User ID: " + userSession.getUserId());
-            System.out.println("Name: " + userSession.getName());
-            System.out.println("Email: " + userSession.getEmail());
+            supabaseAuth.sendLoginOtp(userSession.getEmail());
 
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/DashBoard.fxml"));
+            System.out.println("Verification code sent!");
 
-            Scene scene = new Scene(loader.load(), 1200, 750);
-
-            DashboardController controller = loader.getController();
-            controller.
-
-            Stage stage = (Stage) loginField.getScene().getWindow();
-            stage.setScene(scene);
         } catch (IOException e) {
             e.printStackTrace();
-            errorLabel.setText("Incorrect email or password!");
-
+            showError("Could not send verification code.");
+            return;
         } catch (InterruptedException e) {
-            errorLabel.setText("Something went wrong!");
+            showError("Request interrupted!");
+            return;
         }
-    }
 
+        try {
+            openVerifyEmail(userSession);
 
-    // Register button
-    @FXML
-    public void onRegister() {
-
-        if (registerMode == false) {
-
-            registerMode = true;
-            titleLabel.setText("Create account");
-
-            fullNameField.setVisible(true);
-            fullNameField.setManaged(true);
-
-            repeatField.setVisible(true);
-            repeatField.setManaged(true);
-
-            errorLabel.setText("");
-
-        } else
-            handleRegistration();
-
+        } catch (IOException e) {
+            e.printStackTrace();
+            showError("Could not open verification page.");
+        }
     }
 }

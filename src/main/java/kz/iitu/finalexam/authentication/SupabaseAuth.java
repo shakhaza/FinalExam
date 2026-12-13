@@ -41,8 +41,12 @@ public class SupabaseAuth {
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        if (response.statusCode() < 200 || response.statusCode() >= 300)
-            throw new IOException(response.body());
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            System.out.println("Status code: " + response.statusCode());
+            System.out.println("Error: " + response.body());
+
+            throw new IOException("Failed to send verification code!");
+        }
     }
 
 
@@ -106,5 +110,57 @@ public class SupabaseAuth {
 
         return new UserSession(userId, name, userEmail, accessToken);
     }
+
+
+    // Send login verification code
+    public void sendLoginOtp(String email) throws IOException, InterruptedException {
+
+        JsonObject body = new JsonObject();
+        body.addProperty("email", email);
+        body.addProperty("create_user", false);
+
+        String json = gson.toJson(body);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(Supabase_URL + "/auth/v1/otp"))
+                .header("apikey", Supabase_Key)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response = client.send(request,
+                HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() < 200 || response.statusCode() >= 300)
+            throw new IOException("Failed to send verification code: HTTP "
+                    + response.statusCode());
+    }
+
+    // Verify login code
+    public void verifyLoginOtp(String email, String code)
+            throws IOException, InterruptedException {
+
+        JsonObject body = new JsonObject();
+        body.addProperty("email", email);
+        body.addProperty("token", code);
+        body.addProperty("type", "email");
+
+        String json = gson.toJson(body);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(Supabase_URL + "/auth/v1/verify"))
+                .header("apikey", Supabase_Key)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response = client.send(request,
+                HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() < 200 || response.statusCode() >= 300)
+            throw new IOException("Verification failed: HTTP "
+                    + response.statusCode());
+    }
+
 
 }

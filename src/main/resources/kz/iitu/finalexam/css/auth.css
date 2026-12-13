@@ -1,0 +1,144 @@
+.auth {
+    -fx-background-color: #fbf7f1;
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+}
+
+
+.brand {
+    -fx-background-color: #244c41;
+}
+
+.brand .label {
+    -fx-text-fill: #fff9ee;
+    -fx-font-weight: bold;
+}
+
+.brand-logo {
+    -fx-background-color: transparent;
+    -fx-text-fill: #fff9ee;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-padding: 0;
+    -fx-pref-width: 170;
+    -fx-alignment: center-left;
+}
+
+.slogan {
+    -fx-font-size: 56px;
+}
+
+.heart {
+    -fx-font-size: 102px;
+}
+
+.caption {
+    -fx-font-size: 12px;
+}
+
+
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 22;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+
+
+
+.tabs {
+    -fx-background-color: #eee7de;
+    -fx-background-radius: 14;
+    -fx-padding: 5;
+}
+
+.button {
+    -fx-cursor: hand;
+}
+
+.tab-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #36231c;
+    -fx-pref-height: 40;
+    -fx-background-radius: 10;
+}
+
+.selected-tab {
+    -fx-background-color: white;
+    -fx-text-fill: #36231c;
+    -fx-font-weight: bold;
+    -fx-pref-height: 40;
+    -fx-background-radius: 10;
+    -fx-cursor: default;
+}
+
+.tab-button:hover {
+    -fx-text-fill: #a8562f;
+}
+
+
+
+
+.intro {
+    -fx-padding: 14 0 9 0;
+}
+
+.heading {
+    -fx-text-fill: #36231c;
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+}
+
+.hint {
+    -fx-font-size: 15px;
+    -fx-text-fill: #78665a;
+}
+
+
+
+
+.field-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #36231c;
+}
+
+.text-field {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #d9cfc3;
+    -fx-border-radius: 10;
+    -fx-pref-height: 48;
+    -fx-padding: 10 14;
+}
+
+.text-field:focused {
+    -fx-border-color: #244c41;
+}
+
+
+
+.primary {
+    -fx-background-color: #244c41;
+    -fx-text-fill: #fff9ee;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+    -fx-background-radius: 12;
+    -fx-pref-height: 52;
+}
+
+.primary:hover {
+    -fx-background-color: #153a30;
+}
+
+.primary:pressed {
+    -fx-background-color: #102e26;
+}
+
+
+.error {
+    -fx-text-fill: #a23320;
+}

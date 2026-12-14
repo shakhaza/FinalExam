@@ -123,13 +123,15 @@ public class DashboardController {
         String name;
         int stock;
         double price;
+        String description;
         String imagePath;
 
 
-        Product(String name, int stock, double price, String imagePath) {
+        Product(String name, int stock, double price, String description, String imagePath) {
             this.name = name;
             this.stock = stock;
             this.price = price;
+            this.description = description;
             this.imagePath = imagePath;
         }
     }
@@ -214,10 +216,40 @@ public class DashboardController {
 
 
     private void addProducts() {
-        products.add(new Product("Caramel Cappuccino", 24, 2450, "/images/cappuccino.png"));
-        products.add(new Product("Americano Coffee", 0, 3100, "/images/americano.png"));
-        products.add(new Product("Caramel Milk Coffee", 10, 4800, "/images/caramel.png"));
-        products.add(new Product("Milk Coffee", 16, 3280, "/images/milk.png"));
+        products.add(new Product("Espresso", 20, 1000,
+                "A short, concentrated shot with a layer of crema.", "/kz/iitu/finalexam/images/coffee/espresso.jpg"));
+        products.add(new Product("Doppio", 20, 1100,
+                "A double shot of espresso, served without milk.", "/kz/iitu/finalexam/images/coffee/doppio.jpg"));
+        products.add(new Product("Americano", 20, 1200,
+                "Espresso topped with hot water.", "/kz/iitu/finalexam/images/coffee/americano.jpg"));
+        products.add(new Product("Cappuccino", 20, 1450,
+                "Espresso with steamed milk and a thick cap of foam.", "/kz/iitu/finalexam/images/coffee/cappuccino.jpg"));
+        products.add(new Product("Caffè Latte", 20, 1475,
+                "Espresso softened with steamed milk and light foam.", "/kz/iitu/finalexam/images/coffee/latte.jpg"));
+        products.add(new Product("Flat White", 20, 1550,
+                "Double espresso with a thin layer of silky microfoam.", "/kz/iitu/finalexam/images/coffee/flat-white.jpg"));
+        products.add(new Product("Vanilla Raf", 20, 1850,
+                "Espresso, cream and vanilla sugar steamed together.", "/kz/iitu/finalexam/images/coffee/raf-coffee.jpg"));
+        products.add(new Product("Mocha / Mochaccino", 20, 1650,
+                "Espresso and steamed milk with chocolate.", "/kz/iitu/finalexam/images/coffee/mocha.jpg"));
+        products.add(new Product("Macchiato / Cortado", 20, 1250,
+                "Espresso with a small amount of foam or warm milk.", "/kz/iitu/finalexam/images/coffee/cortado.jpg"));
+        products.add(new Product("Iced Americano", 20, 1250,
+                "Espresso poured over cold water and ice.", "/kz/iitu/finalexam/images/coffee/iced-americano.jpg"));
+        products.add(new Product("Iced Latte", 20, 1500,
+                "Cold milk and espresso served over ice.", "/kz/iitu/finalexam/images/coffee/iced-latte.jpg"));
+        products.add(new Product("Espresso Tonic", 20, 1950,
+                "Espresso layered over chilled tonic water and ice.", "/kz/iitu/finalexam/images/coffee/espresso-tonic.jpg"));
+        products.add(new Product("Bumble / Orange Coffee", 20, 2000,
+                "Espresso over orange juice, caramel syrup and ice.", "/kz/iitu/finalexam/images/coffee/bumble-coffee.jpg"));
+        products.add(new Product("Frappuccino / Glacé", 20, 2100,
+                "A chilled coffee blended with ice or served with ice cream.", "/kz/iitu/finalexam/images/coffee/frappe.jpg"));
+        products.add(new Product("Filter Coffee / Batch Brew", 20, 1150,
+                "Black coffee brewed by slowly filtering hot water through ground beans.", "/kz/iitu/finalexam/images/coffee/batch-brew.jpg"));
+        products.add(new Product("V60 / Chemex Pour-Over", 20, 1400,
+                "Hand-poured filter coffee brewed in a V60 or Chemex.", "/kz/iitu/finalexam/images/coffee/pour-over.jpg"));
+        products.add(new Product("Cold Brew", 20, 1750,
+                "Coffee steeped in cold water for 12 to 24 hours.", "/kz/iitu/finalexam/images/coffee/cold-brew.jpg"));
     }
 
 
@@ -597,7 +629,7 @@ public class DashboardController {
 
 
             Image image = loadImage(product.imagePath);
-            VBox card = createProductCard(product.name, product.stock, product.price, image);
+            VBox card = createProductCard(product.name, product.stock, product.price, image, product.description);
             productContainer.getChildren().add(card);
         }
     }
@@ -619,7 +651,7 @@ public class DashboardController {
     }
 
 
-    private VBox createProductCard(String name, int stock, double price, Image image) {
+    private VBox createProductCard(String name, int stock, double price, Image image, String description) {
         VBox card = new VBox(14);
         card.getStyleClass().add("product-card");
         card.setPrefWidth(250);
@@ -642,6 +674,7 @@ public class DashboardController {
 
 
         Label nameLabel = new Label(name);
+        nameLabel.setWrapText(true);
 
         nameLabel.getStyleClass().add("product-name");
 
@@ -793,7 +826,10 @@ public class DashboardController {
         );
 
 
-        card.getChildren().addAll(top, options, buttons);
+        Label details = new Label(description);
+        details.setWrapText(true);
+        details.getStyleClass().add("secondary-text");
+        card.getChildren().addAll(top, details, options, buttons);
         return card;
     }
 

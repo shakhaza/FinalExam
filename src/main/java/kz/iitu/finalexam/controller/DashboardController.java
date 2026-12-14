@@ -43,7 +43,7 @@ import kz.iitu.finalexam.repository.OrderRepository;
 public class DashboardController {
 
     @FXML
-    private TilePane productContainer;
+    private FlowPane productContainer;
 
     @FXML
     private VBox cartContainer;
@@ -100,9 +100,15 @@ public class DashboardController {
     @FXML
     private Label userNameLabel;
 
+    @FXML
+    private MenuButton notifications;
+    @FXML
+    private MenuItem emptyNotifications;
+
     private UserSession userSession;
 
-    private boolean basketOpen = true;
+    private boolean basketOpen;
+    private final Timeline basketAnimation = new Timeline();
 
     // Исходный центр главного экрана (меню товаров); запоминаем, чтобы кнопка Main могла его вернуть
     private Node homeView;
@@ -169,10 +175,17 @@ public class DashboardController {
     @FXML
     public void initialize() {
         setupSidebar();
+        updateMenuIcons();
         setupLogoAnimation();
         setupBasketAnimation();
         cartPanel.setMinWidth(0);
-        cartPanel.setMaxWidth(360);
+        cartPanel.maxWidthProperty().bind(cartPanel.prefWidthProperty());
+        cartPanel.visibleProperty().bind(cartPanel.prefWidthProperty().greaterThan(0));
+        cartPanel.managedProperty().bind(cartPanel.visibleProperty());
+        Rectangle basketClip = new Rectangle();
+        basketClip.widthProperty().bind(cartPanel.widthProperty());
+        basketClip.heightProperty().bind(cartPanel.heightProperty());
+        cartPanel.setClip(basketClip);
         homeView = ((BorderPane) sidebar.getParent()).getCenter();
         addProducts();
         renderProducts("");
@@ -189,7 +202,12 @@ public class DashboardController {
         );
 
 
-        orderButton.setOnAction(event -> placeOrder());
+        orderButton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                placeOrder();
+            }
+        });
 
         renderCart();
     }
@@ -431,51 +449,19 @@ public class DashboardController {
 
 
     private void toggleBasket() {
-
-        Timeline animation;
-
+        double currentWidth = cartPanel.getPrefWidth();
+        basketAnimation.stop();
+        basketOpen = !basketOpen;
+        double targetWidth = 0;
         if (basketOpen) {
-
-            animation = new Timeline(
-
-                    new KeyFrame(
-                            Duration.ZERO,
-                            new KeyValue(cartPanel.prefWidthProperty(), 360),
-                            new KeyValue(cartPanel.maxWidthProperty(), 360)
-                    ),
-
-                    new KeyFrame(
-                            Duration.millis(350),
-                            new KeyValue(cartPanel.prefWidthProperty(), 0),
-                            new KeyValue(cartPanel.maxWidthProperty(), 0)
-                    )
-            );
-
-            basketOpen = false;
-
-        } else {
-
-            animation = new Timeline(
-
-                    new KeyFrame(
-                            Duration.ZERO,
-                            new KeyValue(cartPanel.prefWidthProperty(), 0),
-                            new KeyValue(cartPanel.maxWidthProperty(), 0)
-                    ),
-
-                    new KeyFrame(
-                            Duration.millis(350),
-                            new KeyValue(cartPanel.prefWidthProperty(), 360),
-                            new KeyValue(cartPanel.maxWidthProperty(), 360)
-                    )
-            );
-
-            basketOpen = true;
+            targetWidth = 360;
         }
-
-        animation.play();
+        basketAnimation.getKeyFrames().setAll(
+                new KeyFrame(Duration.ZERO, new KeyValue(cartPanel.prefWidthProperty(), currentWidth)),
+                new KeyFrame(Duration.millis(350), new KeyValue(cartPanel.prefWidthProperty(), targetWidth))
+        );
+        basketAnimation.playFromStart();
     }
-
 
     @FXML
     private void showHome(ActionEvent event) {
@@ -520,6 +506,22 @@ public class DashboardController {
             child.getStyleClass().remove("menu-button-active");
         }
         ((Button) event.getSource()).getStyleClass().add("menu-button-active");
+        updateMenuIcons();
+    }
+
+    private void updateMenuIcons() {
+        for (Node child : sidebar.getChildren()) {
+            if (child instanceof Button) {
+                Node icon = ((Button) child).getGraphic();
+                if (icon != null) {
+                    if (child.getStyleClass().contains("menu-button-active")) {
+                        icon.setEffect(new javafx.scene.effect.ColorAdjust(0, 0, 1, 0));
+                    } else {
+                        icon.setEffect(null);
+                    }
+                }
+            }
+        }
     }
 
     private void placeOrder() {
@@ -534,6 +536,8 @@ public class DashboardController {
 
         try {
             Order order = ordersService.placeOrder(userSession, items);
+            notifications.getItems().remove(emptyNotifications);
+            notifications.getItems().add(0, new MenuItem("Order " + order.getNumber() + " placed"));
             orderNumberLabel.setText(order.getNumber());
             cart.clear();
             renderCart();

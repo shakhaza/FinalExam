@@ -25,14 +25,18 @@
         <StackPane>
             <VBox maxWidth="400" maxHeight="-Infinity" spacing="16">
 
-                <VBox spacing="7" styleClass="intro">
-                    <Label text="Check your email" styleClass="heading"/>
-                    <Label text="Enter the code we sent to your email." styleClass="hint" wrapText="true"/>
+                <VBox spacing="6" alignment="CENTER" styleClass="intro">
+                    <Label text="Enter your code" styleClass="heading"/>
+                    <Label text="We sent a verification code to" styleClass="hint"/>
+                    <Label fx:id="emailLabel" wrapText="true" textAlignment="CENTER" maxWidth="380" alignment="CENTER"
+                           style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #244c41;"/>
                 </VBox>
-                <VBox spacing="8">
-                    <Label text="Verification code" styleClass="field-label"/>
-                    <TextField fx:id="codeField" accessibleText="Verification code"/>
-                </VBox>
+                <StackPane>
+                    <HBox fx:id="digits" alignment="CENTER" spacing="6" mouseTransparent="true"/>
+                    <TextField fx:id="codeField" accessibleText="Verification code" opacity="0" prefHeight="52"/>
+                </StackPane>
+                <Label fx:id="clock" text="Time elapsed  00:00" maxWidth="Infinity" alignment="CENTER" styleClass="hint"/>
+                <CheckBox fx:id="rememberDevice" text="Remember this device for 30 days"/>
                 <Label fx:id="errorLabel" styleClass="error" wrapText="true" managed="false" visible="false"/>
                 <Button fx:id="submitButton" text="Verify email" maxWidth="Infinity" defaultButton="true" onAction="#onSubmit" styleClass="primary"/>
                 <Button text="← Back to sign in" onAction="#onBack" maxWidth="Infinity" styleClass="tab-button"/>

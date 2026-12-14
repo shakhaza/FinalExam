@@ -2,6 +2,8 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
@@ -9,20 +11,27 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.shape.SVGPath?>
 
-<BorderPane prefHeight="760" prefWidth="1280" styleClass="main-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="kz.iitu.finalexam.controller.DashboardController">
-
+<BorderPane prefHeight="760"
+            prefWidth="1280"
+            styleClass="main-pane"
+            stylesheets="@../css/style.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="kz.iitu.finalexam.controller.DashboardController">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="header">
 
-
             <StackPane fx:id="logoContainer"
+                       onMouseEntered="#showMenuButton"
+                       onMouseExited="#hideMenuButton"
                        prefWidth="180"
                        prefHeight="60"
                        styleClass="logo-container">
@@ -48,26 +57,29 @@
 
             </StackPane>
 
+            <TextField fx:id="searchField"
+                       prefWidth="320"
+                       promptText="What would you like..."
+                       styleClass="search-field"/>
 
-
-
-            <TextField fx:id="searchField" prefWidth="320" promptText="What would you like..." styleClass="search-field"/>
             <Region HBox.hgrow="ALWAYS"/>
 
-
-
-
             <StackPane fx:id="basketToggle"
+                       onMouseClicked="#toggleBasket"
+                       onMouseEntered="#showBasketIcon"
+                       onMouseExited="#hideBasketIcon"
                        prefWidth="110"
                        prefHeight="55"
                        styleClass="basket-toggle">
 
                 <HBox fx:id="basketText" alignment="CENTER" spacing="0">
 
-                    <Label fx:id="basketLeft" text="BAS"
+                    <Label fx:id="basketLeft"
+                           text="BAS"
                            styleClass="basket-text"/>
 
-                    <Label fx:id="basketRight" text="KET"
+                    <Label fx:id="basketRight"
+                           text="KET"
                            styleClass="basket-text"/>
 
                 </HBox>
@@ -77,46 +89,154 @@
                            fitHeight="32"
                            visible="false"
                            opacity="0">
+
                     <image>
-                        <Image url="@../images/images_category/korzina.jpeg"/>
+                        <Image url="@../images/images_category/basket.png"/>
                     </image>
+
                 </ImageView>
 
             </StackPane>
 
+            <MenuButton fx:id="notifications"
+                        accessibleText="Notifications"
+                        popupSide="BOTTOM"
+                        styleClass="notification-bell">
 
+                <graphic>
+                    <SVGPath fill="#478F4F"
+                             content="M12 2a2 2 0 0 0-2 2v0.3C7 5.2 6 7.6 6 11v4l-2 3v1h16v-1l-2-3v-4c0-3.4-1-5.8-4-6.7V4a2 2 0 0 0-2-2z M9.5 20a2.5 2.5 0 0 0 5 0z"/>
+                </graphic>
 
+                <items>
+                    <MenuItem fx:id="emptyNotifications"
+                              text="No notifications yet"
+                              disable="true"/>
+                </items>
 
+            </MenuButton>
 
+            <Label fx:id="userNameLabel"
+                   maxWidth="160"
+                   styleClass="user-chip"
+                   text="Guest"/>
 
-            <Label styleClass="icon-label" text="🔔"/>
-            <Label fx:id="userNameLabel" styleClass="user-chip" text="👤 Guest  ⌄"/>
         </HBox>
     </top>
+
     <left>
-        <VBox fx:id="sidebar" prefWidth="0" spacing="8" styleClass="sidebar">
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button, menu-button-active" text="◉   Main" onAction="#showHome"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="◷   History" onAction="#showHistory"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="▭   Ordery" onAction="#showOrders"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="?   Info / FAQ" onAction="#showInfo"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="☺   Profile" onAction="#showProfile"/>
+        <VBox fx:id="sidebar"
+              prefWidth="0"
+              spacing="8"
+              styleClass="sidebar">
+
+            <Button text="Main"
+                    onAction="#showHome"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    styleClass="menu-button, menu-button-active">
+
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image>
+                            <Image url="@../images/menu/nav-home.png"/>
+                        </image>
+                    </ImageView>
+                </graphic>
+
+            </Button>
+
+            <Button text="History"
+                    onAction="#showHistory"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    styleClass="menu-button">
+
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image>
+                            <Image url="@../images/menu/nav-history.png"/>
+                        </image>
+                    </ImageView>
+                </graphic>
+
+            </Button>
+
+            <Button text="Ordery"
+                    onAction="#showOrders"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    styleClass="menu-button">
+
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image>
+                            <Image url="@../images/menu/nav-basket.png"/>
+                        </image>
+                    </ImageView>
+                </graphic>
+
+            </Button>
+
+            <Button text="Info / FAQ"
+                    onAction="#showInfo"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    styleClass="menu-button">
+
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image>
+                            <Image url="@../images/menu/nav-faq.png"/>
+                        </image>
+                    </ImageView>
+                </graphic>
+
+            </Button>
+
+            <Button text="Profile"
+                    onAction="#showProfile"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    styleClass="menu-button">
+
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image>
+                            <Image url="@../images/menu/nav-profile.png"/>
+                        </image>
+                    </ImageView>
+                </graphic>
+
+            </Button>
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="⏻   Log out" onAction="#onLogout"/>
+            <Button text="⏻   Log out"
+                    onAction="#onLogout"
+                    maxWidth="Infinity"
+                    alignment="CENTER_LEFT"
+                    styleClass="menu-button"/>
+
         </VBox>
     </left>
 
-
     <center>
-        <VBox spacing="20" styleClass="menu-content">
+        <VBox minWidth="0"
+              spacing="20"
+              styleClass="menu-content">
 
             <Label styleClass="title" text="Choose Menu"/>
 
-            <HBox spacing="12">
+            <FlowPane alignment="TOP_CENTER"
+                      minWidth="0"
+                      hgap="12"
+                      vgap="8">
+
                 <fx:define>
                     <ToggleGroup fx:id="categoryGroup"/>
                 </fx:define>
+
                 <ToggleButton selected="true"
                               styleClass="category-button"
                               text="ALL"
@@ -125,12 +245,12 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/korzina.jpeg"/>
+                                <Image url="@../images/images_category/all.png"/>
                             </image>
                         </ImageView>
                     </graphic>
-                </ToggleButton>
 
+                </ToggleButton>
 
                 <ToggleButton styleClass="category-button"
                               text="Coffee"
@@ -139,12 +259,12 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/coffee.jpeg"/>
+                                <Image url="@../images/images_category/coffee.png"/>
                             </image>
                         </ImageView>
                     </graphic>
-                </ToggleButton>
 
+                </ToggleButton>
 
                 <ToggleButton styleClass="category-button"
                               text="Tea"
@@ -153,12 +273,12 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/tea.jpeg"/>
+                                <Image url="@../images/images_category/tea.png"/>
                             </image>
                         </ImageView>
                     </graphic>
-                </ToggleButton>
 
+                </ToggleButton>
 
                 <ToggleButton styleClass="category-button"
                               text="Dessert"
@@ -167,12 +287,12 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/dessert.jpeg"/>
+                                <Image url="@../images/images_category/dessert.png"/>
                             </image>
                         </ImageView>
                     </graphic>
-                </ToggleButton>
 
+                </ToggleButton>
 
                 <ToggleButton styleClass="category-button"
                               text="Snack"
@@ -181,12 +301,12 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/snack.jpeg"/>
+                                <Image url="@../images/images_category/snack.png"/>
                             </image>
                         </ImageView>
                     </graphic>
-                </ToggleButton>
 
+                </ToggleButton>
 
                 <ToggleButton styleClass="category-button"
                               text="Ice cream"
@@ -195,51 +315,104 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/icecream.jpeg"/>
+                                <Image url="@../images/images_category/icecream.png"/>
                             </image>
                         </ImageView>
                     </graphic>
-                </ToggleButton>
-            </HBox>
 
-            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="product-scroll" VBox.vgrow="ALWAYS">
-                <TilePane fx:id="productContainer" hgap="18" prefColumns="2" styleClass="tile-box" vgap="18"/>
+                </ToggleButton>
+
+            </FlowPane>
+
+            <ScrollPane fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        styleClass="product-scroll"
+                        VBox.vgrow="ALWAYS">
+
+                <FlowPane fx:id="productContainer"
+                          alignment="TOP_CENTER"
+                          minWidth="0"
+                          hgap="18"
+                          vgap="18"
+                          styleClass="tile-box"/>
+
             </ScrollPane>
+
         </VBox>
     </center>
 
-
     <right>
         <VBox fx:id="cartPanel"
-              prefWidth="360"
+              prefWidth="0"
               spacing="16"
               styleClass="cart-panel">
 
             <HBox alignment="CENTER_LEFT">
-                <Label styleClass="section-title" text="Your order"/>
+
+                <Label styleClass="section-title"
+                       text="Your order"/>
+
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="orderNumberLabel" prefHeight="17.0" prefWidth="107.0" styleClass="secondary-text" text=" "/>
+
+                <Label fx:id="orderNumberLabel"
+                       prefHeight="17"
+                       prefWidth="107"
+                       styleClass="secondary-text"
+                       text=" "/>
+
             </HBox>
 
-            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="product-scroll" VBox.vgrow="ALWAYS">
+            <ScrollPane fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        styleClass="product-scroll"
+                        VBox.vgrow="ALWAYS">
+
                 <VBox fx:id="cartContainer" spacing="12">
-                    <Label styleClass="secondary-text" text="empty"/>
+
+                    <Label styleClass="secondary-text"
+                           text="empty"/>
+
                 </VBox>
+
             </ScrollPane>
 
             <VBox spacing="12" styleClass="summary-box">
+
                 <HBox alignment="CENTER_LEFT">
-                    <Label styleClass="secondary-text" text="Amount  order :"/>
+
+                    <Label styleClass="secondary-text"
+                           text="Amount  order :"/>
+
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="countLabel" styleClass="summary-value" text="0"/>
+
+                    <Label fx:id="countLabel"
+                           styleClass="summary-value"
+                           text="0"/>
+
                 </HBox>
+
                 <HBox alignment="CENTER_LEFT">
-                    <Label styleClass="secondary-text" text="Total price :"/>
+
+                    <Label styleClass="secondary-text"
+                           text="Total price :"/>
+
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="totalLabel" styleClass="total-price" text="0 ₸"/>
+
+                    <Label fx:id="totalLabel"
+                           styleClass="total-price"
+                           text="0 ₸"/>
+
                 </HBox>
-                <Button fx:id="orderButton" disable="true" maxWidth="Infinity" styleClass="order-button" text="ORDERING"/>
+
+                <Button fx:id="orderButton"
+                        onAction="#placeOrder"
+                        disable="true"
+                        maxWidth="Infinity"
+                        styleClass="order-button"
+                        text="ORDERING"/>
+
             </VBox>
+
         </VBox>
     </right>
 

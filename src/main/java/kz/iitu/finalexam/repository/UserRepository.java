@@ -2,6 +2,7 @@
 package kz.iitu.finalexam.repository;
 
 import kz.iitu.finalexam.DataBase.DataBaseConnection;
+import kz.iitu.finalexam.authentication.UserSession;
 import kz.iitu.finalexam.model.User;
 
 import java.io.IOException;
@@ -9,6 +10,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.UUID;
 
 public class UserRepository {
 
@@ -69,6 +71,35 @@ public class UserRepository {
 
             ResultSet rs = ps.executeQuery();
 
+            return rs.next();
+        }
+    }
+
+    // Save profile after login
+    public void saveProfile(UserSession session) throws SQLException, IOException {
+
+        String sql = "INSERT INTO profiles (supabase_id, full_name, email) VALUES (?, ?, ?)";
+
+        try (Connection connection = DataBaseConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setObject(1, UUID.fromString(session.getUserId()));
+            ps.setString(2, session.getName());
+            ps.setString(3, session.getEmail());
+
+            ps.executeUpdate();
+        }
+    }
+
+    public boolean profilesExists(String userId) throws SQLException, IOException {
+        String sql = "SELECT id FROM profiles WHERE supabase_id = ?";
+
+        try(Connection connection = DataBaseConnection.getConnection();
+            PreparedStatement ps = connection.prepareStatement(sql))  {
+
+            ps.setObject(1, UUID.fromString(userId));
+
+            ResultSet rs = ps.executeQuery();
             return rs.next();
         }
     }

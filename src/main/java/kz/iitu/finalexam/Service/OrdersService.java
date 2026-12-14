@@ -1,4 +1,4 @@
-package kz.iitu.finalexam.service;
+package kz.iitu.finalexam.Service;
 
 public class OrdersService {
 }

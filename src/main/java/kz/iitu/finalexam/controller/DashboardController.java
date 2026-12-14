@@ -29,8 +29,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.animation.Timeline;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
-
-
+import kz.iitu.finalexam.authentication.UserSession;
 
 
 public class DashboardController {
@@ -90,12 +89,13 @@ public class DashboardController {
     @FXML
     private ImageView basketIcon;
 
+    @FXML
+    private Label userNameLabel;
 
-
-
-
+    private UserSession userSession;
 
     private boolean basketOpen = true;
+
 
 
     private class Product {
@@ -133,6 +133,19 @@ public class DashboardController {
 
     private Map<String, CartItem> cart = new LinkedHashMap<>();
 
+
+    // Current user
+    public void setUserSession(UserSession userSession) {
+        this.userSession = userSession;
+
+        String name = userSession.getName();
+
+        if (name == null || name.isBlank()) {
+            name = userSession.getEmail();
+        }
+
+        userNameLabel.setText("👤 " + name + "  ⌄");
+    }
 
     @FXML
     public void initialize() {

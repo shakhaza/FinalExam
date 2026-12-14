@@ -90,11 +90,9 @@
 
 
             <Label styleClass="icon-label" text="🔔"/>
-            <Label styleClass="user-chip" text="👤 Guest  ⌄"/>
+            <Label fx:id="userNameLabel" styleClass="user-chip" text="👤 Guest  ⌄"/>
         </HBox>
     </top>
-
-
     <left>
         <VBox fx:id="sidebar" prefWidth="0" spacing="8" styleClass="sidebar">
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button, menu-button-active" text="◉   Main"/>

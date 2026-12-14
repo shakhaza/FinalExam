@@ -7,6 +7,8 @@ module kz.iitu.finalexam {
 
     requires java.sql;
     requires bcrypt;
+    requires java.net.http;
+    requires com.google.gson;
 
     opens kz.iitu.finalexam to javafx.fxml;
     exports kz.iitu.finalexam;

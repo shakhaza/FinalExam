@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<HBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="kz.iitu.finalexam.controller.RegisterController"
+      prefWidth="1200" prefHeight="750" styleClass="auth" stylesheets="@../css/auth.css">
+    <StackPane minWidth="320" prefWidth="480" maxWidth="480" styleClass="brand">
+        <Pane prefWidth="480" prefHeight="750" maxWidth="480" maxHeight="750">
+            <Button text="COFFEE HOUSE" layoutX="44" layoutY="44" styleClass="brand-logo" onAction="#onBack" onMouseEntered="#showBack" onMouseExited="#showLogo" fx:id="logoButton"/>
+            <Label text="A little time&#10;for coffee." layoutX="44" layoutY="118" styleClass="slogan"/>
+            <Circle centerX="260" centerY="527" radius="172" fill="#193d34"/>
+            <Circle centerX="240" centerY="502" radius="172" fill="#f4b37d"/>
+            <Circle centerX="240" centerY="502" radius="160" fill="#ffd29d"/>
+            <Rectangle x="330" y="479" width="83" height="46" arcWidth="44" arcHeight="44" fill="#fff9ee"/>
+            <Circle centerX="240" centerY="502" radius="124" fill="#fff9ee"/>
+            <Circle centerX="240" centerY="502" radius="110" fill="#633321"/>
+            <Circle centerX="240" centerY="502" radius="100" fill="#a8562f"/>
+            <Circle centerX="240" centerY="502" radius="91" fill="#cb824f"/>
+            <Label layoutX="160" layoutY="422" prefWidth="160" prefHeight="160" alignment="CENTER" text="♥" styleClass="heart"/>
+            <Label layoutX="44" layoutY="698" text="FRESHLY BREWED    /    EST. 2026" styleClass="caption"/>
+        </Pane>
+    </StackPane>
+    <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" HBox.hgrow="ALWAYS">
+        <StackPane>
+            <VBox maxWidth="400" maxHeight="-Infinity" spacing="16">
+                <HBox spacing="0" styleClass="tabs">
+                    <Button text="Sign in" prefWidth="195" styleClass="tab-button" onAction="#onBack"/>
+                    <Button text="Create account" prefWidth="195" styleClass="selected-tab" focusTraversable="false"/>
+                </HBox>
+                <VBox spacing="7" styleClass="intro">
+                    <Label text="Create account" styleClass="heading"/>
+                    <Label text="One account for all your coffee orders." styleClass="hint" wrapText="true"/>
+                </VBox>
+                <VBox spacing="8">
+                    <Label text="Full name" styleClass="field-label"/>
+                    <TextField fx:id="fullNameField" accessibleText="Full name"/>
+                </VBox>
+                <VBox spacing="8">
+                    <Label text="Email address" styleClass="field-label"/>
+                    <TextField fx:id="emailField" accessibleText="Email address"/>
+                </VBox>
+                <VBox spacing="8">
+                    <Label text="Password" styleClass="field-label"/>
+                    <PasswordField fx:id="passwordField" accessibleText="Password"/>
+                </VBox>
+                <VBox spacing="8">
+                    <Label text="Repeat password" styleClass="field-label"/>
+                    <PasswordField fx:id="repeatField" accessibleText="Repeat password"/>
+                </VBox>
+                <Label fx:id="errorLabel" styleClass="error" wrapText="true" managed="false" visible="false"/>
+                <Button fx:id="submitButton" text="Create account" maxWidth="Infinity" defaultButton="true" onAction="#onSubmit" styleClass="primary"/>
+
+            </VBox>
+        </StackPane>
+    </ScrollPane>
+</HBox>

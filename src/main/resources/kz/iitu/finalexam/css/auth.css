@@ -142,3 +142,201 @@
 .error {
     -fx-text-fill: #a23320;
 }
+
+/* Authentication background */
+
+.auth-background {
+    -fx-background-color: #0D3E34;
+    -fx-font-family: "Arial";
+}
+
+
+/* Coffee House Logo */
+
+.auth-background .brand-logo {
+    -fx-background-color: transparent;
+    -fx-text-fill: #FFF9F1;
+    -fx-font-family: "Georgia";
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-pref-width: 300px;
+    -fx-alignment: center;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.auth-background .brand-logo:hover {
+    -fx-text-fill: #E8A66A;
+}
+
+
+/* Login Card */
+
+.auth-background .auth-card {
+    -fx-background-color: #FFF9F1;
+    -fx-background-radius: 30px;
+    -fx-padding: 35px 40px;
+    -fx-effect: dropshadow(
+            gaussian,
+            rgba(0, 0, 0, 0.20),
+            35, 0, 0, 12
+    );
+}
+
+
+/* Tabs */
+
+.auth-tabs {
+    -fx-background-color: #E9EEE7;
+    -fx-background-radius: 15px;
+    -fx-padding: 4px;
+}
+
+.active-tab {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-text-fill: #104E40;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-pref-height: 44px;
+    -fx-cursor: hand;
+}
+
+.normal-tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12px;
+    -fx-text-fill: #52665E;
+    -fx-font-size: 16px;
+    -fx-pref-height: 44px;
+    -fx-cursor: hand;
+}
+
+.normal-tab:hover {
+    -fx-background-color: #F5F7F3;
+    -fx-text-fill: #104E40;
+}
+
+
+/* Title */
+
+.auth-background .auth-title {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #123B33;
+}
+
+.auth-background .auth-subtitle {
+    -fx-font-size: 16px;
+    -fx-text-fill: #52665E;
+}
+
+
+/* Text fields */
+
+.auth-input {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-border-color: #D5D9D2;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+    -fx-pref-height: 52px;
+    -fx-padding: 0px 18px;
+    -fx-font-size: 16px;
+    -fx-text-fill: #123B33;
+    -fx-prompt-text-fill: #75847E;
+}
+
+.auth-input:focused {
+    -fx-border-color: #104E40;
+    -fx-border-width: 1.5px;
+}
+
+
+/* Password */
+
+#passwordField,
+#visiblePasswordField {
+    -fx-padding: 0px 70px 0px 18px;
+}
+
+.eye-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #104E40;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10px 16px;
+    -fx-cursor: hand;
+}
+
+
+/* Forgot Password */
+
+.forgot-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #104E40;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.forgot-button:hover {
+    -fx-underline: true;
+}
+
+
+/* Sign in */
+
+.auth-background .primary {
+    -fx-background-color: #104E40;
+    -fx-background-radius: 14px;
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-pref-height: 54px;
+    -fx-cursor: hand;
+}
+
+.auth-background .primary:hover {
+    -fx-background-color: #176B57;
+}
+
+.auth-background .primary:pressed {
+    -fx-background-color: #0B392F;
+}
+
+
+
+.google-button {
+    -fx-background-color: white;
+    -fx-background-radius: 13px;
+    -fx-border-color: #D0D8D1;
+    -fx-border-radius: 13px;
+    -fx-pref-height: 52px;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #123B33;
+    -fx-cursor: hand;
+}
+
+.google-button:hover {
+    -fx-background-color: #E9EEE7;
+}
+
+
+.separator-text {
+    -fx-font-size: 14px;
+    -fx-text-fill: #52665E;
+}
+
+.auth-footer {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #65786F;
+}
+
+.auth-background .error {
+    -fx-text-fill: #C53D32;
+    -fx-font-size: 14px;
+}

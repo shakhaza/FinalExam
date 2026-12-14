@@ -78,7 +78,7 @@
                            visible="false"
                            opacity="0">
                     <image>
-                        <Image url="@../images/korzina.jpeg"/>
+                        <Image url="@../images/images_category/korzina.jpeg"/>
                     </image>
                 </ImageView>
 
@@ -127,7 +127,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/korzina.jpeg"/>
+                                <Image url="@../images/images_category/korzina.jpeg"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -141,7 +141,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/coffee.jpeg"/>
+                                <Image url="@../images/images_category/coffee.jpeg"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -155,7 +155,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/tea.jpeg"/>
+                                <Image url="@../images/images_category/tea.jpeg"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -169,7 +169,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/dessert.jpeg"/>
+                                <Image url="@../images/images_category/dessert.jpeg"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -183,7 +183,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/snack.jpeg"/>
+                                <Image url="@../images/images_category/snack.jpeg"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -197,7 +197,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/icecream.jpeg"/>
+                                <Image url="@../images/images_category/icecream.jpeg"/>
                             </image>
                         </ImageView>
                     </graphic>

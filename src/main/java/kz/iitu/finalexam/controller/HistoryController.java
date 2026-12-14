@@ -6,11 +6,11 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-// Экран History (History.fxml): завершённые и отменённые заказы.
+// Экран History (History.fxml): готовые заказы (статус Ready).
 public class HistoryController extends OrderListController {
 
     @Override
-    protected ArrayList<Order> loadOrders(int userId) throws SQLException, IOException {
+    protected ArrayList<Order> loadOrders(String userId) throws SQLException, IOException {
         return ordersService.getHistory(userId);
     }
 

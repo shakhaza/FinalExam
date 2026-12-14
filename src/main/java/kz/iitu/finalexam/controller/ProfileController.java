@@ -14,7 +14,6 @@ public class ProfileController {
     @FXML
     private Label emailLabel;
 
-    @FXML
     public void showProfile(UserSession user) {
 
         if (user == null) {

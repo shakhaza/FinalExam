@@ -10,7 +10,7 @@ import java.util.ArrayList;
 // Статус хранится объектом OrderState (паттерн State), а не строкой.
 public class Order {
     private int id;
-    private int userId;
+    private String userId;   // id пользователя из Supabase (UUID строкой)
     private String number;
     private OrderState state;
     private int total;
@@ -18,7 +18,7 @@ public class Order {
     private ArrayList<OrderItem> items = new ArrayList<>();
 
     // Новый заказ, который ещё не сохранён в базе
-    public Order(int userId, String number) {
+    public Order(String userId, String number) {
         this.userId = userId;
         this.number = number;
         this.state = new PreparingState();
@@ -26,7 +26,7 @@ public class Order {
 
     // Заказ, прочитанный из базы. Статус из базы превращаем в объект состояния:
     // "Ready" — ReadyState, всё остальное (в том числе старый "New") — PreparingState
-    public Order(int id, int userId, String number, String status, int total, String createdAt) {
+    public Order(int id, String userId, String number, String status, int total, String createdAt) {
         this.id = id;
         this.userId = userId;
         this.number = number;
@@ -78,7 +78,7 @@ public class Order {
         this.id = id;
     }
 
-    public int getUserId() {
+    public String getUserId() {
         return userId;
     }
 

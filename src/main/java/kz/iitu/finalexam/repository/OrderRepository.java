@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.UUID;
 
 // Хранилище заказов (паттерн Repository): весь SQL для таблиц orders и order_items.
 public class OrderRepository {
@@ -31,8 +32,8 @@ public class OrderRepository {
         }
     }
 
-    // Все заказы пользователя, новые сверху
-    public ArrayList<Order> findByUserId(int userId) throws SQLException, IOException {
+    // Все заказы пользователя, новые сверху. userId — UUID строкой, в базе колонка типа uuid
+    public ArrayList<Order> findByUserId(String userId) throws SQLException, IOException {
         String sql = "SELECT id, user_id, number, status, total, created_at FROM orders "
                 + "WHERE user_id = ? ORDER BY created_at DESC, id DESC";
         ArrayList<Order> orders = new ArrayList<>();
@@ -40,7 +41,7 @@ public class OrderRepository {
         try (Connection connection = DataBaseConnection.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            ps.setInt(1, userId);
+            ps.setObject(1, UUID.fromString(userId));
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next())
@@ -75,7 +76,8 @@ public class OrderRepository {
         Timestamp now = new Timestamp(System.currentTimeMillis());
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, order.getUserId());
+            // колонка user_id типа uuid: передаём объект UUID, а не строку
+            ps.setObject(1, UUID.fromString(order.getUserId()));
             ps.setString(2, order.getNumber());
             ps.setString(3, order.getStatus());
             ps.setInt(4, order.getTotal());
@@ -132,7 +134,7 @@ public class OrderRepository {
     private Order readOrder(ResultSet rs) throws SQLException {
         return new Order(
                 rs.getInt("id"),
-                rs.getInt("user_id"),
+                rs.getString("user_id"),
                 rs.getString("number"),
                 rs.getString("status"),
                 rs.getInt("total"),

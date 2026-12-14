@@ -30,6 +30,16 @@ import javafx.animation.Timeline;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import kz.iitu.finalexam.authentication.UserSession;
+import kz.iitu.finalexam.authentication.Session;
+import kz.iitu.finalexam.Service.OrdersService;
+import kz.iitu.finalexam.model.Order;
+import kz.iitu.finalexam.model.OrderItem;
+import kz.iitu.finalexam.model.Receipt;
+import kz.iitu.finalexam.repository.OrderRepository;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import java.io.IOException;
+import java.sql.SQLException;
 
 
 public class DashboardController {
@@ -96,6 +106,14 @@ public class DashboardController {
 
     private boolean basketOpen = true;
 
+    // Исходный центр главного экрана (меню товаров); запоминаем, чтобы кнопка Main могла его вернуть
+    private Node homeView;
+
+    // Список корзины и блок с итогами; убираем их из правой панели, пока там показан чек
+    private ArrayList<Node> cartViewNodes;
+
+    private OrdersService ordersService = new OrdersService(new OrderRepository());
+
 
 
     private class Product {
@@ -137,6 +155,7 @@ public class DashboardController {
     // Current user
     public void setUserSession(UserSession userSession) {
         this.userSession = userSession;
+        Session.login(userSession);
 
         String name = userSession.getName();
 
@@ -150,6 +169,7 @@ public class DashboardController {
     @FXML
     public void initialize() {
         setupSidebar();
+        homeView = ((BorderPane) sidebar.getParent()).getCenter();
         setupLogoAnimation();
         setupBasketAnimation();
         cartPanel.setMinWidth(0);
@@ -174,10 +194,7 @@ public class DashboardController {
 
                     @Override
                     public void handle(ActionEvent event) {
-
-                        cart.clear();
-
-                        renderCart();
+                        placeOrder();
                     }
                 }
         );
@@ -418,6 +435,144 @@ public class DashboardController {
             sidebar.setMinWidth(0);
             sidebar.setMaxWidth(0);
         }
+    }
+
+
+    // Кнопка Main: возвращаем в центр исходный экран с меню товаров
+    @FXML
+    private void showHome(ActionEvent event) {
+        showInCenter(homeView, event);
+    }
+
+
+    // Кнопка Profile: загружаем Profile.fxml и ставим его в центр
+    @FXML
+    private void showProfile(ActionEvent event) {
+        Node view = loadView("Profile.fxml");
+        if (view != null)
+            showInCenter(view, event);
+    }
+
+
+    // Кнопка Ordery: заказы, которые ещё готовятся
+    @FXML
+    private void showOrders(ActionEvent event) {
+        Node view = loadView("Orders.fxml");
+        if (view != null)
+            showInCenter(view, event);
+    }
+
+
+    // Кнопка History: готовые заказы
+    @FXML
+    private void showHistory(ActionEvent event) {
+        Node view = loadView("History.fxml");
+        if (view != null)
+            showInCenter(view, event);
+    }
+
+
+    // Загружает экран из папки fxml; если файл не загрузился, пишем ошибку в консоль и возвращаем null
+    private Node loadView(String fileName) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/" + fileName));
+            return loader.load();
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+
+    // Ставит экран в центр BorderPane и переносит подсветку на нажатую кнопку сайдбара
+    private void showInCenter(Node view, ActionEvent event) {
+        BorderPane mainPane = (BorderPane) sidebar.getParent();
+        mainPane.setCenter(view);
+
+        for (int i = 0; i < sidebar.getChildren().size(); i++)
+            sidebar.getChildren().get(i).getStyleClass().remove("menu-button-active");
+
+        Button pressedButton = (Button) event.getSource();
+        pressedButton.getStyleClass().add("menu-button-active");
+    }
+
+
+    // Кнопка ORDERING: сохраняем заказ вошедшего пользователя, очищаем корзину и показываем чек
+    private void placeOrder() {
+        try {
+            UserSession user = Session.getCurrentUser();
+            Order order = ordersService.placeOrder(user, cartToOrderItems());
+
+            cart.clear();
+            renderCart();
+            showReceipt(ordersService.createReceipt(order, user));
+
+        } catch (IllegalStateException e) {
+            showError(e.getMessage());
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            showError("Database error! The order was not saved.");
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showError("Configuration file error!");
+        }
+    }
+
+
+    // Переводит корзину в позиции заказа; цены в корзине double, в заказе — целые тенге
+    private ArrayList<OrderItem> cartToOrderItems() {
+        ArrayList<OrderItem> items = new ArrayList<>();
+
+        for (Map.Entry<String, CartItem> entry : cart.entrySet()) {
+            CartItem cartItem = entry.getValue();
+            int unitPrice = (int) Math.round(cartItem.price);
+            items.add(new OrderItem(cartItem.name, cartItem.size, cartItem.amount, unitPrice));
+        }
+        return items;
+    }
+
+
+    // Показывает чек в правой панели: убираем список корзины и итоги, на их место ставим Receipt.fxml
+    private void showReceipt(Receipt receipt) {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/Receipt.fxml"));
+        Node receiptView;
+        try {
+            receiptView = loader.load();
+        } catch (IOException e) {
+            e.printStackTrace();
+            showError("The order " + receipt.getNumber() + " is saved, but the receipt could not be shown.");
+            return;
+        }
+
+        ReceiptController receiptController = loader.getController();
+        receiptController.showReceipt(receipt, this);
+
+        // первый элемент панели — заголовок "Your order", его оставляем
+        cartViewNodes = new ArrayList<>(cartPanel.getChildren().subList(1, cartPanel.getChildren().size()));
+        cartPanel.getChildren().removeAll(cartViewNodes);
+        cartPanel.getChildren().add(receiptView);
+        orderNumberLabel.setText(receipt.getNumber());
+    }
+
+
+    // Кнопка New order в чеке: убираем чек и возвращаем корзину на место
+    public void closeReceipt() {
+        cartPanel.getChildren().remove(1, cartPanel.getChildren().size());
+        cartPanel.getChildren().addAll(cartViewNodes);
+        orderNumberLabel.setText(" ");
+        renderCart();
+    }
+
+
+    // Окно только для ошибок: не вошёл, пустая корзина, ошибка базы
+    private void showError(String text) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Coffee House");
+        alert.setHeaderText(null);
+        alert.setContentText(text);
+        alert.showAndWait();
     }
 
 

@@ -9,6 +9,7 @@ module kz.iitu.finalexam {
     requires bcrypt;
     requires java.net.http;
     requires com.google.gson;
+    requires java.desktop;
 
     opens kz.iitu.finalexam to javafx.fxml;
     exports kz.iitu.finalexam;

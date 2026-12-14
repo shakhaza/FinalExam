@@ -8,10 +8,12 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-import kz.iitu.finalexam.authentication.SupabaseAuth;
+import kz.iitu.finalexam.authentication.AuthService;
+import kz.iitu.finalexam.authentication.TrustedDevice;
 import kz.iitu.finalexam.authentication.UserSession;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 public class LoginController {
 
@@ -27,44 +29,10 @@ public class LoginController {
     @FXML
     private Button submitButton;
 
-    private SupabaseAuth supabaseAuth;
+    private AuthService auth;
 
     public LoginController() {
-        supabaseAuth = new SupabaseAuth();
-    }
-
-    // Show error message
-    public void showError(String message) {
-        errorLabel.setText(message);
-        errorLabel.setVisible(true);
-        errorLabel.setManaged(true);
-    }
-
-    // Open registration page
-    @FXML
-    public void onRegister() throws IOException {
-
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/kz/iitu/finalexam/fxml/Register.fxml")
-        );
-
-        Parent root = loader.load();
-        submitButton.getScene().setRoot(root);
-    }
-
-    // Open verification page
-    private void openVerifyEmail(UserSession userSession) throws IOException {
-
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/kz/iitu/finalexam/fxml/VerifyEmail.fxml")
-        );
-
-        Parent root = loader.load();
-
-        VerifyEmailController controller = loader.getController();
-        controller.setUserSession(userSession);
-
-        submitButton.getScene().setRoot(root);
+        auth = new AuthService();
     }
 
     // Login
@@ -79,41 +47,79 @@ public class LoginController {
             return;
         }
 
-        UserSession userSession;
-
         try {
-            userSession = supabaseAuth.login(email, password);
 
-            System.out.println("Password verified!");
+            AuthService.LoginAttempt attempt = auth.login(email, password);
+            if (attempt == null) {
+                showError("Incorrect email or password!");
+                return;
+            }
+
+            TrustedDevice device = new TrustedDevice();
+            UserSession session = attempt.trustedSession(device);
+
+            if (session != null) {
+                openDashboard(session);
+            } else {
+                AuthService.Challenge challenge = auth.beginLogin(attempt);
+
+                openVerifyEmail(challenge);
+            }
+
+        } catch (IllegalArgumentException e) {
+            showError(e.getMessage());
+
+        } catch (SQLException e) {
+            showError("Database error!");
 
         } catch (IOException e) {
-            showError("Check your email, password or connection.");
-            return;
+            showError("Check your email, password or connection!");
+
         } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             showError("Request interrupted!");
-            return;
         }
+    }
 
-        try {
-            supabaseAuth.sendLoginOtp(userSession.getEmail());
+    // Open registration page
+    @FXML
+    public void onRegister() throws IOException {
 
-            System.out.println("Verification code sent!");
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/Register.fxml"));
 
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Could not send verification code.");
-            return;
-        } catch (InterruptedException e) {
-            showError("Request interrupted!");
-            return;
+        Parent root = loader.load();
+        submitButton.getScene().setRoot(root);
+    }
+
+    // Open verification page
+    private void openVerifyEmail(AuthService.Challenge challenge)
+            throws IOException {
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/VerifyEmail.fxml"));
+        Parent root = loader.load();
+
+        VerifyEmailController controller = loader.getController();
+
+        controller.setChallenge(challenge);
+
+        submitButton.getScene().setRoot(root);
+    }
+
+    // Open dashboard
+    private void openDashboard(UserSession session) {
+
+        String error = DashboardAccess.open(submitButton.getScene(), session);
+
+        if (error != null) {
+            showError(error);
         }
+    }
 
-        try {
-            openVerifyEmail(userSession);
+    // Show error
+    private void showError(String message) {
 
-        } catch (IOException e) {
-            e.printStackTrace();
-            showError("Could not open verification page.");
-        }
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
     }
 }

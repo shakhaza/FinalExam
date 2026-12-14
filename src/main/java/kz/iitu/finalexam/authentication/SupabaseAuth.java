@@ -21,56 +21,6 @@ public class SupabaseAuth {
         gson = new Gson();
     }
 
-    // Registration
-    public void signUp(String fullName, String email, String password) throws IOException, InterruptedException {
-        JsonObject body = new JsonObject();
-        body.addProperty("email", email);
-        body.addProperty("password", password);
-
-        JsonObject userData = new JsonObject();
-        userData.addProperty("full_name", fullName);
-
-        body.add("data", userData);
-
-        String json = gson.toJson(body);
-        HttpRequest request = HttpRequest.newBuilder().uri(URI.create(Supabase_URL + "/auth/v1/signup"))
-                .header("apikey", Supabase_Key)
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json))
-                .build();
-
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            System.out.println("Status code: " + response.statusCode());
-            System.out.println("Error: " + response.body());
-
-            throw new IOException("Failed to send verification code!");
-        }
-    }
-
-
-    // Verify Email code
-    public void verifyOtp(String email, String code) throws IOException, InterruptedException {
-        JsonObject body = new JsonObject();
-        body.addProperty("email", email);
-        body.addProperty("token", code);
-        body.addProperty("type", "signup");
-
-        String json = gson.toJson(body);
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(Supabase_URL + "/auth/v1/verify"))
-                .header("apikey", Supabase_Key)
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json))
-                .build();
-
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-
-        if (response.statusCode() < 200 || response.statusCode() >= 300)
-            throw new IOException(response.body());
-    }
-
     // Login
     public UserSession login(String email, String password) throws IOException, InterruptedException {
 
@@ -92,8 +42,13 @@ public class SupabaseAuth {
         if (response.statusCode() < 200 || response.statusCode() >= 300)
             throw new IOException("Login failed: HTTP " + response.statusCode());
 
-        // Convert response to JSON
-        JsonObject responseJson = gson.fromJson(response.body(), JsonObject.class);
+        return readSession(response.body());
+    }
+
+    private UserSession readSession(String json) throws IOException {
+        JsonObject responseJson = gson.fromJson(json, JsonObject.class);
+        if (responseJson == null || !responseJson.has("user") || !responseJson.has("access_token"))
+            throw new IOException("Missing authentication session");
 
 
         String accessToken = responseJson.get("access_token").getAsString();
@@ -115,9 +70,17 @@ public class SupabaseAuth {
     // Send login verification code
     public void sendLoginOtp(String email) throws IOException, InterruptedException {
 
+        sendCode(email, false);
+    }
+
+    public void sendRegistrationOtp(String email) throws IOException, InterruptedException {
+        sendCode(email, true);
+    }
+
+    private void sendCode(String email, boolean createUser) throws IOException, InterruptedException {
         JsonObject body = new JsonObject();
         body.addProperty("email", email);
-        body.addProperty("create_user", false);
+        body.addProperty("create_user", createUser);
 
         String json = gson.toJson(body);
 
@@ -137,8 +100,7 @@ public class SupabaseAuth {
     }
 
     // Verify login code
-    public void verifyLoginOtp(String email, String code)
-            throws IOException, InterruptedException {
+    public UserSession verifyLoginOtp(String email, String code) throws IOException, InterruptedException {
 
         JsonObject body = new JsonObject();
         body.addProperty("email", email);
@@ -158,8 +120,8 @@ public class SupabaseAuth {
                 HttpResponse.BodyHandlers.ofString());
 
         if (response.statusCode() < 200 || response.statusCode() >= 300)
-            throw new IOException("Verification failed: HTTP "
-                    + response.statusCode());
+            throw new IOException("Verification failed: HTTP " + response.statusCode());
+        return readSession(response.body());
     }
 
 

@@ -2,6 +2,9 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.shape.SVGPath?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
@@ -9,7 +12,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.image.Image?>
@@ -89,8 +92,14 @@
 
 
 
-            <Label styleClass="icon-label" text="🔔"/>
-            <Label fx:id="userNameLabel" styleClass="user-chip" text="👤 Guest  ⌄"/>
+            <MenuButton fx:id="notifications" accessibleText="Notifications" popupSide="BOTTOM" styleClass="notification-bell">
+                <graphic>
+                    <SVGPath fill="#478F4F" content="M12 2a2 2 0 0 0-2 2v0.3C7 5.2 6 7.6 6 11v4l-2 3v1h16v-1l-2-3v-4c0-3.4-1-5.8-4-6.7V4a2 2 0 0 0-2-2z M9.5 20a2.5 2.5 0 0 0 5 0z"/>
+                </graphic>
+                <items>
+                    <MenuItem fx:id="emptyNotifications" text="No notifications yet" disable="true"/>
+                </items>
+            </MenuButton>
         </HBox>
     </top>
     <left>
@@ -149,11 +158,11 @@
 
 
     <center>
-        <VBox spacing="20" styleClass="menu-content">
+        <VBox minWidth="0" spacing="20" styleClass="menu-content">
 
             <Label styleClass="title" text="Choose Menu"/>
 
-            <HBox spacing="12">
+            <FlowPane alignment="TOP_CENTER" minWidth="0" hgap="12" vgap="8">
                 <fx:define>
                     <ToggleGroup fx:id="categoryGroup"/>
                 </fx:define>
@@ -240,10 +249,10 @@
                         </ImageView>
                     </graphic>
                 </ToggleButton>
-            </HBox>
+            </FlowPane>
 
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="product-scroll" VBox.vgrow="ALWAYS">
-                <TilePane fx:id="productContainer" hgap="18" prefColumns="2" styleClass="tile-box" vgap="18"/>
+                <FlowPane fx:id="productContainer" alignment="TOP_CENTER" minWidth="0" hgap="18" styleClass="tile-box" vgap="18"/>
             </ScrollPane>
         </VBox>
     </center>
@@ -251,7 +260,7 @@
 
     <right>
         <VBox fx:id="cartPanel"
-              prefWidth="360"
+              prefWidth="0"
               spacing="16"
               styleClass="cart-panel">
 

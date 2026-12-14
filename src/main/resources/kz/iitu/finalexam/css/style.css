@@ -327,3 +327,50 @@
 .scroll-bar:vertical { -fx-background-color: transparent; -fx-pref-width: 8; }
 .scroll-bar .thumb   { -fx-background-color: rgba(233,128,79,0.35); -fx-background-radius: 6; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-pref-height: 0; -fx-padding: 0; }
+
+
+
+
+
+
+
+.logo-container {
+    -fx-alignment: center;
+    -fx-cursor: hand;
+}
+
+.logo-part {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.logo-menu-button {
+    -fx-background-color: #6F4E37;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20px;
+    -fx-padding: 8px 22px;
+    -fx-cursor: hand;
+}
+
+
+
+
+
+.category-button {
+    -fx-content-display: LEFT;
+    -fx-graphic-text-gap: 8px;
+}
+
+
+
+.basket-toggle {
+    -fx-alignment: center;
+    -fx-cursor: hand;
+}
+
+.basket-text {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}

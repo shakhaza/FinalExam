@@ -1,6 +1,9 @@
 package kz.iitu.finalexam.controller;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import java.io.IOException;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -147,6 +150,27 @@ public class DashboardController {
         userNameLabel.setText("👤 " + name + "  ⌄");
     }
 
+    // Logout
+    @FXML
+    private void onLogout() {
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/Login.fxml"));
+
+            Parent root = loader.load();
+
+            userSession = null;
+
+            cart.clear();
+
+            userNameLabel.getScene().setRoot(root);
+
+        } catch (IOException e) {
+            System.out.println("Could not open login page!");
+        }
+    }
+
     @FXML
     public void initialize() {
         setupSidebar();
@@ -197,8 +221,7 @@ public class DashboardController {
 
     private void setupLogoAnimation() {
 
-        logoContainer.setOnMouseEntered(
-                new EventHandler<MouseEvent>() {
+        logoContainer.setOnMouseEntered(new EventHandler<MouseEvent>() {
 
                     @Override
                     public void handle(MouseEvent event) {
@@ -210,17 +233,11 @@ public class DashboardController {
 
                         topAnimation.setToY(-18);
 
-                        TranslateTransition bottomAnimation =
-                                new TranslateTransition(
-                                        Duration.millis(300), logoBottom
-                                );
+                        TranslateTransition bottomAnimation = new TranslateTransition(Duration.millis(300), logoBottom);
 
                         bottomAnimation.setToY(18);
 
-                        FadeTransition showMenu =
-                                new FadeTransition(
-                                        Duration.millis(300), logoMenuButton
-                                );
+                        FadeTransition showMenu = new FadeTransition(Duration.millis(300), logoMenuButton);
 
                         logoMenuButton.setVisible(true);
                         showMenu.setToValue(1);

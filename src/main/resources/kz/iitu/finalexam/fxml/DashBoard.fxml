@@ -103,7 +103,7 @@
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="⏻   Log out"/>
+            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="⏻   Log out" onAction="#onLogout"/>
         </VBox>
     </left>
 

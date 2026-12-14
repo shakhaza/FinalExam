@@ -7,9 +7,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import kz.iitu.finalexam.authentication.SupabaseAuth;
+
+import kz.iitu.finalexam.authentication.AuthService;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 public class RegisterController {
 
@@ -34,89 +36,113 @@ public class RegisterController {
     @FXML
     private Button submitButton;
 
-    private SupabaseAuth supabaseAuth = new SupabaseAuth();
+    private AuthService auth;
 
-
-    // Show Error
-    private void showError(String message) {
-        errorLabel.setText(message);
-        errorLabel.setVisible(true);
-        errorLabel.setManaged(true);
+    public RegisterController() {
+        auth = new AuthService();
     }
 
-
-    // Show back button
+    // Registration
     @FXML
-    private void showBack() {
-        logoButton.setText(" ← Back");
+    private void onSubmit() {
+
+        String fullName = fullNameField.getText().trim();
+        String email = emailField.getText().trim();
+        String password = passwordField.getText();
+        String repeatPassword = repeatField.getText();
+
+        // Check empty fields
+        if (fullName.isEmpty() || email.isEmpty() ||
+                password.isEmpty() || repeatPassword.isEmpty()) {
+
+            showError("Please fill in all fields!");
+            return;
+        }
+
+        // Check passwords
+        if (!password.equals(repeatPassword)) {
+
+            showError("Passwords do not match!");
+            return;
+        }
+
+        try {
+
+            // Load verification page
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/kz/iitu/finalexam/fxml/VerifyEmail.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            VerifyEmailController controller = loader.getController();
+
+            // Register user
+            AuthService.Challenge challenge = auth.register(
+                    fullName, email, password
+            );
+
+            // Send verification information
+            controller.setChallenge(challenge);
+
+            // Open verification page
+            submitButton.getScene().setRoot(root);
+
+        } catch (IllegalArgumentException e) {
+            showError(e.getMessage());
+
+        } catch (SQLException e) {
+            showError("Database error!");
+
+        } catch (IOException e) {
+            showError("Registration or verification page error!");
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            showError("Request interrupted!");
+        }
     }
-
-    // Show logo
-    @FXML
-    private void showLogo() {
-
-        logoButton.setText("COFFEE HOUSE");
-    }
-
 
     // Back to login
     @FXML
     private void onBack() {
 
         try {
-            Parent root = FXMLLoader.load(getClass().getResource("/kz/iitu/finalexam/fxml/Login.fxml"));
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/kz/iitu/finalexam/fxml/Login.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
             submitButton.getScene().setRoot(root);
-        } catch (IOException | IllegalStateException e) {
-            showError("Could not open Login.fxml.");
+
+        } catch (IOException e) {
+            showError("Could not open login page!");
         }
     }
 
-
-    // Registration
+    // Show back button
     @FXML
-    private void onSubmit() {
-        String fullName = fullNameField.getText().trim();
-        String email = emailField.getText().trim();
-        String password = passwordField.getText();
-        String repeatPassword = repeatField.getText();
+    private void showBack() {
+        logoButton.setText("← Back");
+    }
 
+    // Show logo
+    @FXML
+    private void showLogo() {
+        logoButton.setText("COFFEE HOUSE");
+    }
 
-        // Check empty fields
-        if (fullName.isEmpty() || email.isEmpty() || password.isEmpty() || repeatPassword.isEmpty()) {
-            showError("Please fill in all fields.");
-            return;
-        }
+    // Show error message
+    private void showError(String message) {
 
-
-        // Check passwords
-        if (!password.equals(repeatPassword)) {
-            showError("Passwords do not match.");
-            return;
-        }
-
-
-        // Prepare verification page
-        Parent root;
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/VerifyEmail.fxml"));
-            root = loader.load();
-            VerifyEmailController controller = loader.getController();
-            controller.setEmail(email);
-
-        } catch (IOException | IllegalStateException e) {
-            showError("Could not open VerifyEmail.fxml.");
-            return;
-        }
-
-
-        // Create account
-        try {
-            supabaseAuth.signUp(fullName, email, password);
-            submitButton.getScene().setRoot(root);
-        } catch (IOException e) {
-            showError("Registration failed. Check your details and connection.");
-        } catch (InterruptedException e) {
-            showError("Request interrupted.");
-        }
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
     }
 }

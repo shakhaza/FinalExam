@@ -98,7 +98,7 @@
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button, menu-button-active" text="◉   Main" onAction="#showHome"/>
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="◷   History" onAction="#showHistory"/>
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="▭   Ordery" onAction="#showOrders"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="?   Info / FAQ"/>
+            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="?   Info / FAQ" onAction="#showInfo"/>
             <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="☺   Profile" onAction="#showProfile"/>
 
             <Region VBox.vgrow="ALWAYS"/>

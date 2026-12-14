@@ -2,6 +2,7 @@ package kz.iitu.finalexam.controller;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -38,6 +39,7 @@ import kz.iitu.finalexam.model.Order;
 import kz.iitu.finalexam.model.OrderItem;
 import kz.iitu.finalexam.model.Receipt;
 import kz.iitu.finalexam.repository.OrderRepository;
+import javafx.fxml.FXMLLoader;
 
 
 public class DashboardController {
@@ -149,7 +151,7 @@ public class DashboardController {
     private Map<String, CartItem> cart = new LinkedHashMap<>();
 
     // Исходный центр главного экрана (меню товаров); запоминаем, чтобы «Басты бет» мог его вернуть
-    private Node homeView;
+
     private final OrdersService ordersService = new OrdersService(new OrderRepository());
 
 
@@ -496,6 +498,11 @@ public class DashboardController {
     @FXML
     private void showHistory(ActionEvent event) {
         openView("History.fxml", event);
+    }
+
+    @FXML
+    private void showInfo(ActionEvent event) {
+        openView("Info.fxml", event);
     }
 
     private void openView(String fileName, ActionEvent event) {

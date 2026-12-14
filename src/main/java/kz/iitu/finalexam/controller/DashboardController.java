@@ -1,9 +1,7 @@
 package kz.iitu.finalexam.controller;
 
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -34,12 +32,12 @@ import javafx.animation.Timeline;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import kz.iitu.finalexam.Service.OrdersService;
+import kz.iitu.finalexam.authentication.Session;
 import kz.iitu.finalexam.authentication.UserSession;
 import kz.iitu.finalexam.model.Order;
 import kz.iitu.finalexam.model.OrderItem;
-import kz.iitu.finalexam.model.User;
+import kz.iitu.finalexam.model.Receipt;
 import kz.iitu.finalexam.repository.OrderRepository;
-import kz.iitu.finalexam.repository.UserRepository;
 
 
 public class DashboardController {
@@ -106,6 +104,13 @@ public class DashboardController {
 
     private boolean basketOpen = true;
 
+    // Исходный центр главного экрана (меню товаров); запоминаем, чтобы кнопка Main могла его вернуть
+    private Node homeView;
+
+    // Список корзины и блок с итогами; убираем их из правой панели, пока там показан чек
+    private ArrayList<Node> cartViewNodes;
+
+
 
 
     private class Product {
@@ -145,13 +150,13 @@ public class DashboardController {
 
     // Исходный центр главного экрана (меню товаров); запоминаем, чтобы «Басты бет» мог его вернуть
     private Node homeView;
-    private final UserRepository userRepository = new UserRepository();
     private final OrdersService ordersService = new OrdersService(new OrderRepository());
 
 
     // Current user
     public void setUserSession(UserSession userSession) {
         this.userSession = userSession;
+        Session.login(userSession);
 
         String name = userSession.getName();
 
@@ -501,10 +506,10 @@ public class DashboardController {
             if (controller instanceof ProfileController profileController) {
                 profileController.showProfile(userSession);
             } else if (controller instanceof OrderListController orderListController) {
-                orderListController.showOrders(findOrderUser());
+                orderListController.showOrders(userSession);
             }
             showInCenter(view, event);
-        } catch (SQLException | IOException exception) {
+        } catch (IOException exception) {
             showError("Could not open this page.");
         }
     }
@@ -518,36 +523,55 @@ public class DashboardController {
         ((Button) event.getSource()).getStyleClass().add("menu-button-active");
     }
 
-    private User findOrderUser() throws SQLException, IOException {
-        if (userSession == null) {
-            return null;
-        }
-        return userRepository.findByEmail(userSession.getEmail());
-    }
-
     private void placeOrder() {
         if (cart.isEmpty()) {
             return;
         }
 
-        try {
-            User user = findOrderUser();
-            if (user == null) {
-                showError("This account is not linked to an ordering profile.");
-                return;
-            }
-            ArrayList<OrderItem> items = new ArrayList<>();
-            for (CartItem item : cart.values()) {
-                items.add(new OrderItem(item.name, item.size, item.amount, (int) Math.round(item.price)));
-            }
+        ArrayList<OrderItem> items = new ArrayList<>();
+        for (CartItem item : cart.values()) {
+            items.add(new OrderItem(item.name, item.size, item.amount, (int) Math.round(item.price)));
+        }
 
-            Order order = ordersService.placeOrder(user, items);
+        try {
+            Order order = ordersService.placeOrder(userSession, items);
             orderNumberLabel.setText(order.getNumber());
             cart.clear();
             renderCart();
+            showReceipt(ordersService.createReceipt(order, userSession));
+        } catch (IllegalStateException exception) {
+            showError(exception.getMessage());
         } catch (SQLException | IOException exception) {
             showError("Could not place your order. You can retry from the basket.");
         }
+    }
+
+    private void showReceipt(Receipt receipt) {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/Receipt.fxml"));
+        Node receiptView;
+        try {
+            receiptView = loader.load();
+        } catch (IOException exception) {
+            showError("Order " + receipt.getNumber() + " was saved, but the receipt could not be shown.");
+            return;
+        }
+
+        ReceiptController controller = loader.getController();
+        controller.showReceipt(receipt, this);
+        cartViewNodes = new ArrayList<>(cartPanel.getChildren().subList(1, cartPanel.getChildren().size()));
+        cartPanel.getChildren().subList(1, cartPanel.getChildren().size()).clear();
+        cartPanel.getChildren().add(receiptView);
+    }
+
+    public void closeReceipt() {
+        if (cartViewNodes == null) {
+            return;
+        }
+        cartPanel.getChildren().subList(1, cartPanel.getChildren().size()).clear();
+        cartPanel.getChildren().addAll(cartViewNodes);
+        cartViewNodes = null;
+        orderNumberLabel.setText(" ");
+        renderCart();
     }
 
     private void showError(String message) {

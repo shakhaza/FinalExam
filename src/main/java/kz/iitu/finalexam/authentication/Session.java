@@ -1,14 +1,12 @@
 package kz.iitu.finalexam.authentication;
 
-import kz.iitu.finalexam.model.User;
-
-// Хранит пользователя, который сейчас вошёл в приложение.
-// Поле статическое: любой экран может узнать, кто вошёл, не передавая User через конструкторы.
+// Хранит пользователя, который сейчас вошёл в приложение (UserSession из входа через Supabase).
+// Поле статическое: любой экран может узнать, кто вошёл, не передавая пользователя через конструкторы.
 public class Session {
-    private static User currentUser;
+    private static UserSession currentUser;
 
     // Запоминаем пользователя после успешного входа
-    public static void login(User user) {
+    public static void login(UserSession user) {
         currentUser = user;
     }
 
@@ -18,7 +16,7 @@ public class Session {
     }
 
     // Текущий пользователь или null, если никто не вошёл
-    public static User getCurrentUser() {
+    public static UserSession getCurrentUser() {
         return currentUser;
     }
 

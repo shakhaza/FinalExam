@@ -6,11 +6,11 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-// Экран Orders (Orders.fxml): активные заказы — те, что ещё не завершены и не отменены.
+// Экран Orders (Orders.fxml): активные заказы — те, что ещё готовятся (статус Preparing).
 public class OrdersController extends OrderListController {
 
     @Override
-    protected ArrayList<Order> loadOrders(int userId) throws SQLException, IOException {
+    protected ArrayList<Order> loadOrders(String userId) throws SQLException, IOException {
         return ordersService.getActiveOrders(userId);
     }
 

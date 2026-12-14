@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="20" styleClass="menu-content" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="kz.iitu.finalexam.controller.InfoController">
+
+    <Label styleClass="title" text="Info / FAQ"/>
+
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="product-scroll" VBox.vgrow="ALWAYS">
+        <VBox maxWidth="520" spacing="16">
+
+            <VBox spacing="8" styleClass="cart-item">
+                <Label styleClass="section-title" text="About"/>
+                <Label fx:id="aboutLabel" styleClass="product-stock" wrapText="true"/>
+            </VBox>
+
+            <VBox spacing="8" styleClass="cart-item">
+                <Label styleClass="section-title" text="How to order"/>
+                <Label fx:id="howToOrderLabel" styleClass="product-stock" wrapText="true"/>
+            </VBox>
+
+            <VBox spacing="8" styleClass="cart-item">
+                <Label styleClass="section-title" text="Order statuses"/>
+                <Label fx:id="statusesLabel" styleClass="product-stock" wrapText="true"/>
+            </VBox>
+
+            <Label styleClass="section-title" text="FAQ"/>
+            <VBox fx:id="faqContainer" spacing="12"/>
+
+            <VBox spacing="8" styleClass="cart-item">
+                <Label styleClass="section-title" text="Contact"/>
+                <Label fx:id="phoneLabel" styleClass="product-stock" wrapText="true"/>
+                <Label fx:id="addressLabel" styleClass="product-stock" wrapText="true"/>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

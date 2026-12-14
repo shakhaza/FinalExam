@@ -16,7 +16,7 @@
 }
 
 .sidebar {
-    -fx-background-color: #B7CDA6;
+    -fx-background-color: #F2E4CE;
     -fx-padding: 25 12;
 }
 
@@ -37,7 +37,7 @@
 }
 
 .cart-panel {
-    -fx-background-color: #ADC69D;
+    -fx-background-color: #F2E4CE;
     -fx-padding: 22 18;
 }
 
@@ -164,7 +164,7 @@
 
 .sidebar {
     -fx-padding: 25 15 25 15;
-    -fx-background-color: #B7CDA6;
+    -fx-background-color: #F2E4CE;
 }
 .menu-button {
     -fx-background-color: transparent;
@@ -283,7 +283,7 @@
 
 .cart-panel {
     -fx-padding: 25 22 22 22;
-    -fx-background-color: #ADC69D;
+    -fx-background-color: #F2E4CE;
 }
 .section-title { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #233528; }
 .secondary-text { -fx-text-fill: #46533D; -fx-font-size: 13px; }

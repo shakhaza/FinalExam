@@ -78,7 +78,7 @@
                            visible="false"
                            opacity="0">
                     <image>
-                        <Image url="@../images/images_category/korzina.jpeg"/>
+                        <Image url="@../images/images_category/basket.png"/>
                     </image>
                 </ImageView>
 
@@ -95,11 +95,51 @@
     </top>
     <left>
         <VBox fx:id="sidebar" prefWidth="0" spacing="8" styleClass="sidebar">
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button, menu-button-active" text="◉   Main" onAction="#showHome"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="◷   History" onAction="#showHistory"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="▭   Ordery" onAction="#showOrders"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="?   Info / FAQ"/>
-            <Button maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button" text="☺   Profile" onAction="#showProfile"/>
+            <Button text="Main" onAction="#showHome"
+                    maxWidth="Infinity" alignment="CENTER_LEFT"
+                    styleClass="menu-button, menu-button-active">
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image><Image url="@../images/menu/nav-home.png"/></image>
+                    </ImageView>
+                </graphic>
+            </Button>
+
+            <Button text="History" onAction="#showHistory"
+                    maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button">
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image><Image url="@../images/menu/nav-history.png"/></image>
+                    </ImageView>
+                </graphic>
+            </Button>
+
+            <Button text="Ordery" onAction="#showOrders"
+                    maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button">
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image><Image url="@../images/menu/nav-basket.png"/></image>
+                    </ImageView>
+                </graphic>
+            </Button>
+
+            <Button text="Info / FAQ"
+                    maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button">
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image><Image url="@../images/menu/nav-faq.png"/></image>
+                    </ImageView>
+                </graphic>
+            </Button>
+
+            <Button text="Profile" onAction="#showProfile"
+                    maxWidth="Infinity" alignment="CENTER_LEFT" styleClass="menu-button">
+                <graphic>
+                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
+                        <image><Image url="@../images/menu/nav-profile.png"/></image>
+                    </ImageView>
+                </graphic>
+            </Button>
 
             <Region VBox.vgrow="ALWAYS"/>
 
@@ -125,7 +165,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/korzina.jpeg"/>
+                                <Image url="@../images/images_category/all.png"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -139,7 +179,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/coffee.jpeg"/>
+                                <Image url="@../images/images_category/coffee.png"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -153,7 +193,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/tea.jpeg"/>
+                                <Image url="@../images/images_category/tea.png"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -167,7 +207,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/dessert.jpeg"/>
+                                <Image url="@../images/images_category/dessert.png"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -181,7 +221,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/snack.jpeg"/>
+                                <Image url="@../images/images_category/snack.png"/>
                             </image>
                         </ImageView>
                     </graphic>
@@ -195,7 +235,7 @@
                     <graphic>
                         <ImageView fitWidth="25" fitHeight="25">
                             <image>
-                                <Image url="@../images/images_category/icecream.jpeg"/>
+                                <Image url="@../images/images_category/icecream.png"/>
                             </image>
                         </ImageView>
                     </graphic>

@@ -10,9 +10,9 @@ import javafx.scene.layout.VBox;
 
 import kz.iitu.finalexam.Service.OrdersService;
 import kz.iitu.finalexam.authentication.Session;
+import kz.iitu.finalexam.authentication.UserSession;
 import kz.iitu.finalexam.model.Order;
 import kz.iitu.finalexam.model.OrderItem;
-import kz.iitu.finalexam.model.User;
 import kz.iitu.finalexam.repository.OrderRepository;
 
 import java.io.IOException;
@@ -29,21 +29,21 @@ public abstract class OrderListController {
     protected OrdersService ordersService = new OrdersService(new OrderRepository());
 
     // Наследник возвращает свои заказы: активные (Orders) или завершённые (History)
-    protected abstract ArrayList<Order> loadOrders(int userId) throws SQLException, IOException;
+    protected abstract ArrayList<Order> loadOrders(String userId) throws SQLException, IOException;
 
     // Текст, который показываем, если заказов нет
     protected abstract String getEmptyText();
 
     @FXML
     public void initialize() {
-        User user = Session.getCurrentUser();
+        UserSession user = Session.getCurrentUser();
         if (user == null) {
             showText("You are not logged in");
             return;
         }
 
         try {
-            ArrayList<Order> orders = loadOrders(user.getId());
+            ArrayList<Order> orders = loadOrders(user.getUserId());
             if (orders.isEmpty())
                 showText(getEmptyText());
 

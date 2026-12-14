@@ -4,7 +4,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
 import kz.iitu.finalexam.authentication.Session;
-import kz.iitu.finalexam.model.User;
+import kz.iitu.finalexam.authentication.UserSession;
 
 // Экран Profile: показывает имя и email пользователя, который сейчас вошёл.
 // Данные берём из Session, сам контроллер ничего не хранит.
@@ -18,7 +18,7 @@ public class ProfileController {
 
     @FXML
     public void initialize() {
-        User user = Session.getCurrentUser();
+        UserSession user = Session.getCurrentUser();
 
         if (user == null) {
             nameLabel.setText("You are not logged in");
@@ -26,7 +26,7 @@ public class ProfileController {
             return;
         }
 
-        nameLabel.setText(user.getFullName());
+        nameLabel.setText(user.getName());
         emailLabel.setText(user.getEmail());
     }
 }

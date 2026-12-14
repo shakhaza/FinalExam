@@ -1,7 +1,9 @@
 package kz.iitu.finalexam.controller;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -13,7 +15,9 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.control.Toggle;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,7 +33,13 @@ import javafx.scene.input.MouseEvent;
 import javafx.animation.Timeline;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
+import kz.iitu.finalexam.Service.OrdersService;
 import kz.iitu.finalexam.authentication.UserSession;
+import kz.iitu.finalexam.model.Order;
+import kz.iitu.finalexam.model.OrderItem;
+import kz.iitu.finalexam.model.User;
+import kz.iitu.finalexam.repository.OrderRepository;
+import kz.iitu.finalexam.repository.UserRepository;
 
 
 public class DashboardController {
@@ -133,6 +143,11 @@ public class DashboardController {
 
     private Map<String, CartItem> cart = new LinkedHashMap<>();
 
+    // Исходный центр главного экрана (меню товаров); запоминаем, чтобы «Басты бет» мог его вернуть
+    private Node homeView;
+    private final UserRepository userRepository = new UserRepository();
+    private final OrdersService ordersService = new OrdersService(new OrderRepository());
+
 
     // Current user
     public void setUserSession(UserSession userSession) {
@@ -154,6 +169,7 @@ public class DashboardController {
         setupBasketAnimation();
         cartPanel.setMinWidth(0);
         cartPanel.setMaxWidth(360);
+        homeView = ((BorderPane) sidebar.getParent()).getCenter();
         addProducts();
         renderProducts("");
 
@@ -169,18 +185,7 @@ public class DashboardController {
         );
 
 
-        orderButton.setOnAction(
-                new EventHandler<ActionEvent>() {
-
-                    @Override
-                    public void handle(ActionEvent event) {
-
-                        cart.clear();
-
-                        renderCart();
-                    }
-                }
-        );
+        orderButton.setOnAction(event -> placeOrder());
 
         renderCart();
     }
@@ -468,6 +473,88 @@ public class DashboardController {
     }
 
 
+    @FXML
+    private void showHome(ActionEvent event) {
+        showInCenter(homeView, event);
+    }
+
+    @FXML
+    private void showProfile(ActionEvent event) {
+        openView("Profile.fxml", event);
+    }
+
+    @FXML
+    private void showOrders(ActionEvent event) {
+        openView("Orders.fxml", event);
+    }
+
+    @FXML
+    private void showHistory(ActionEvent event) {
+        openView("History.fxml", event);
+    }
+
+    private void openView(String fileName, ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/" + fileName));
+            Node view = loader.load();
+            Object controller = loader.getController();
+            if (controller instanceof ProfileController profileController) {
+                profileController.showProfile(userSession);
+            } else if (controller instanceof OrderListController orderListController) {
+                orderListController.showOrders(findOrderUser());
+            }
+            showInCenter(view, event);
+        } catch (SQLException | IOException exception) {
+            showError("Could not open this page.");
+        }
+    }
+
+    private void showInCenter(Node view, ActionEvent event) {
+        BorderPane mainPane = (BorderPane) sidebar.getParent();
+        mainPane.setCenter(view);
+        for (Node child : sidebar.getChildren()) {
+            child.getStyleClass().remove("menu-button-active");
+        }
+        ((Button) event.getSource()).getStyleClass().add("menu-button-active");
+    }
+
+    private User findOrderUser() throws SQLException, IOException {
+        if (userSession == null) {
+            return null;
+        }
+        return userRepository.findByEmail(userSession.getEmail());
+    }
+
+    private void placeOrder() {
+        if (cart.isEmpty()) {
+            return;
+        }
+
+        try {
+            User user = findOrderUser();
+            if (user == null) {
+                showError("This account is not linked to an ordering profile.");
+                return;
+            }
+            ArrayList<OrderItem> items = new ArrayList<>();
+            for (CartItem item : cart.values()) {
+                items.add(new OrderItem(item.name, item.size, item.amount, (int) Math.round(item.price)));
+            }
+
+            Order order = ordersService.placeOrder(user, items);
+            orderNumberLabel.setText(order.getNumber());
+            cart.clear();
+            renderCart();
+        } catch (SQLException | IOException exception) {
+            showError("Could not place your order. You can retry from the basket.");
+        }
+    }
+
+    private void showError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR, message);
+        alert.initOwner(orderButton.getScene().getWindow());
+        alert.showAndWait();
+    }
 
     private void renderProducts(String filter) {
         productContainer.getChildren().clear();

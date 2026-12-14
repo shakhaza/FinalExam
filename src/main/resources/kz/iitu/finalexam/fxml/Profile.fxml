@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="20" styleClass="menu-content" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="kz.iitu.finalexam.controller.ProfileController">
+
+    <Label styleClass="title" text="Profile"/>
+
+    <VBox maxWidth="420" spacing="12" styleClass="cart-item">
+        <Label styleClass="section-title" text="Your account"/>
+
+        <VBox spacing="3">
+            <Label styleClass="secondary-text" text="Name"/>
+            <Label fx:id="nameLabel" styleClass="product-name" text="-"/>
+        </VBox>
+
+        <VBox spacing="3">
+            <Label styleClass="secondary-text" text="Email"/>
+            <Label fx:id="emailLabel" styleClass="product-name" text="-"/>
+        </VBox>
+    </VBox>
+</VBox>

@@ -387,3 +387,36 @@
 .notification-bell:hover, .notification-bell:showing {
     -fx-background-color: #e8dcc5;
 }
+
+/* ===== Экран Info / FAQ ===== */
+.info-hero {
+    -fx-background-color: #31663B;
+    -fx-background-radius: 18;
+    -fx-padding: 20 24;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 12, 0, 0, 4);
+}
+.info-hero-title { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #F5E6CA; }
+.info-hero-text  { -fx-font-size: 14px; -fx-text-fill: #F5E6CA; }
+
+.info-step-number {
+    -fx-background-color: #31663B;
+    -fx-background-radius: 20;
+    -fx-text-fill: #F5E6CA;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-alignment: center;
+}
+
+.info-badge-preparing, .info-badge-ready {
+    -fx-background-radius: 12;
+    -fx-padding: 4 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+.info-badge-preparing { -fx-background-color: #F0B45B; -fx-text-fill: #5A3A00; }
+.info-badge-ready     { -fx-background-color: #8CC48F; -fx-text-fill: #1E4A25; }
+
+.info-faq-card:hover { -fx-background-color: #F2E4CE; }
+.info-faq-arrow { -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #31663B; }

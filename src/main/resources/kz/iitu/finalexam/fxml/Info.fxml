@@ -2,37 +2,52 @@
 
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox spacing="20" styleClass="menu-content" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="kz.iitu.finalexam.controller.InfoController">
+<VBox spacing="16" styleClass="menu-content" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="kz.iitu.finalexam.controller.InfoController">
 
-    <Label styleClass="title" text="Info / FAQ"/>
+    <VBox spacing="4">
+        <Label styleClass="title" text="Info / FAQ"/>
+        <Label styleClass="secondary-text" text="Everything you need to know about ordering."/>
+    </VBox>
 
     <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="product-scroll" VBox.vgrow="ALWAYS">
-        <VBox maxWidth="520" spacing="16">
+        <VBox maxWidth="760" spacing="14">
 
-            <VBox spacing="8" styleClass="cart-item">
-                <Label styleClass="section-title" text="About"/>
-                <Label fx:id="aboutLabel" styleClass="product-stock" wrapText="true"/>
+            <VBox spacing="6" styleClass="info-hero">
+                <Label styleClass="info-hero-title" text="Coffee House"/>
+                <Label fx:id="aboutLabel" styleClass="info-hero-text" wrapText="true"/>
             </VBox>
 
-            <VBox spacing="8" styleClass="cart-item">
-                <Label styleClass="section-title" text="How to order"/>
-                <Label fx:id="howToOrderLabel" styleClass="product-stock" wrapText="true"/>
-            </VBox>
+            <Label styleClass="section-title" text="How to order"/>
+            <HBox fx:id="stepsBox" spacing="12"/>
 
-            <VBox spacing="8" styleClass="cart-item">
-                <Label styleClass="section-title" text="Order statuses"/>
-                <Label fx:id="statusesLabel" styleClass="product-stock" wrapText="true"/>
-            </VBox>
+            <Label styleClass="section-title" text="Order statuses"/>
+            <HBox spacing="12">
+                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="cart-item" HBox.hgrow="ALWAYS" prefWidth="200" maxWidth="Infinity">
+                    <Label styleClass="info-badge-preparing" text="Preparing"/>
+                    <Label fx:id="preparingLabel" styleClass="secondary-text" wrapText="true"/>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="cart-item" HBox.hgrow="ALWAYS" prefWidth="200" maxWidth="Infinity">
+                    <Label styleClass="info-badge-ready" text="Ready"/>
+                    <Label fx:id="readyLabel" styleClass="secondary-text" wrapText="true"/>
+                </HBox>
+            </HBox>
 
             <Label styleClass="section-title" text="FAQ"/>
-            <VBox fx:id="faqContainer" spacing="12"/>
+            <VBox fx:id="faqContainer" spacing="10"/>
 
-            <VBox spacing="8" styleClass="cart-item">
-                <Label styleClass="section-title" text="Contact"/>
-                <Label fx:id="phoneLabel" styleClass="product-stock" wrapText="true"/>
-                <Label fx:id="addressLabel" styleClass="product-stock" wrapText="true"/>
+            <Label styleClass="section-title" text="Contact"/>
+            <VBox spacing="10" styleClass="cart-item">
+                <VBox spacing="2">
+                    <Label styleClass="field-caption" text="Phone"/>
+                    <Label fx:id="phoneLabel" styleClass="product-name" wrapText="true"/>
+                </VBox>
+                <VBox spacing="2">
+                    <Label styleClass="field-caption" text="Address"/>
+                    <Label fx:id="addressLabel" styleClass="product-name" wrapText="true"/>
+                </VBox>
             </VBox>
         </VBox>
     </ScrollPane>

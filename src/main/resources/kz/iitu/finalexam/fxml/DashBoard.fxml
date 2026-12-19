@@ -240,6 +240,7 @@
                 <ToggleButton selected="true"
                               styleClass="category-button"
                               text="ALL"
+                              onAction="#selectCategory"
                               toggleGroup="$categoryGroup">
 
                     <graphic>
@@ -254,6 +255,7 @@
 
                 <ToggleButton styleClass="category-button"
                               text="Coffee"
+                              onAction="#selectCategory"
                               toggleGroup="$categoryGroup">
 
                     <graphic>
@@ -268,6 +270,7 @@
 
                 <ToggleButton styleClass="category-button"
                               text="Tea"
+                              onAction="#selectCategory"
                               toggleGroup="$categoryGroup">
 
                     <graphic>
@@ -282,6 +285,7 @@
 
                 <ToggleButton styleClass="category-button"
                               text="Dessert"
+                              onAction="#selectCategory"
                               toggleGroup="$categoryGroup">
 
                     <graphic>
@@ -296,6 +300,7 @@
 
                 <ToggleButton styleClass="category-button"
                               text="Snack"
+                              onAction="#selectCategory"
                               toggleGroup="$categoryGroup">
 
                     <graphic>
@@ -310,6 +315,7 @@
 
                 <ToggleButton styleClass="category-button"
                               text="Ice cream"
+                              onAction="#selectCategory"
                               toggleGroup="$categoryGroup">
 
                     <graphic>

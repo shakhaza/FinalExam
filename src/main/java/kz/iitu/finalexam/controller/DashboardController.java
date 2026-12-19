@@ -46,6 +46,7 @@ public class DashboardController {
     @FXML private Label orderNumberLabel;
     @FXML private Button orderButton;
     @FXML private TextField searchField;
+    @FXML private ToggleGroup categoryGroup;
     @FXML private VBox sidebar;
     @FXML private Label logoTop;
     @FXML private Label logoBottom;
@@ -71,11 +72,13 @@ public class DashboardController {
         String name;
         int stock;
         double price;
+        String category;
         String description;
         String imagePath;
 
-        Product(String name, int stock, double price, String description, String imagePath) {
+        Product(String name, String category, int stock, double price, String description, String imagePath) {
             this.name = name;
+            this.category = category;
             this.stock = stock;
             this.price = price;
             this.description = description;
@@ -139,6 +142,13 @@ public class DashboardController {
         cartPanel.setClip(basketClip);
     }
 
+    @FXML
+    private void selectCategory(ActionEvent event) {
+        ToggleButton button = (ToggleButton) event.getSource();
+        button.setSelected(true);
+        renderProducts(searchField.getText());
+    }
+
     private void setupSearch() {
         searchField.textProperty().addListener(new ChangeListener<String>() {
             @Override
@@ -149,39 +159,39 @@ public class DashboardController {
     }
 
     private void addProducts() {
-        products.add(new Product("Espresso", 20, 1000,
+        products.add(new Product("Espresso", "Coffee", 20, 1000,
                 "A short, concentrated shot with a layer of crema.", "/kz/iitu/finalexam/images/coffee/espresso.jpg"));
-        products.add(new Product("Doppio", 20, 1100,
+        products.add(new Product("Doppio", "Coffee", 20, 1100,
                 "A double shot of espresso, served without milk.", "/kz/iitu/finalexam/images/coffee/doppio.jpg"));
-        products.add(new Product("Americano", 20, 1200,
+        products.add(new Product("Americano", "Coffee", 20, 1200,
                 "Espresso topped with hot water.", "/kz/iitu/finalexam/images/coffee/americano.jpg"));
-        products.add(new Product("Cappuccino", 20, 1450,
+        products.add(new Product("Cappuccino", "Coffee", 20, 1450,
                 "Espresso with steamed milk and a thick cap of foam.", "/kz/iitu/finalexam/images/coffee/cappuccino.jpg"));
-        products.add(new Product("Caffè Latte", 20, 1475,
+        products.add(new Product("Caffè Latte", "Coffee", 20, 1475,
                 "Espresso softened with steamed milk and light foam.", "/kz/iitu/finalexam/images/coffee/latte.jpg"));
-        products.add(new Product("Flat White", 20, 1550,
+        products.add(new Product("Flat White", "Coffee", 20, 1550,
                 "Double espresso with a thin layer of silky microfoam.", "/kz/iitu/finalexam/images/coffee/flat-white.jpg"));
-        products.add(new Product("Vanilla Raf", 20, 1850,
+        products.add(new Product("Vanilla Raf", "Coffee", 20, 1850,
                 "Espresso, cream and vanilla sugar steamed together.", "/kz/iitu/finalexam/images/coffee/raf-coffee.jpg"));
-        products.add(new Product("Mocha / Mochaccino", 20, 1650,
+        products.add(new Product("Mocha / Mochaccino", "Coffee", 20, 1650,
                 "Espresso and steamed milk with chocolate.", "/kz/iitu/finalexam/images/coffee/mocha.jpg"));
-        products.add(new Product("Macchiato / Cortado", 20, 1250,
+        products.add(new Product("Macchiato / Cortado", "Coffee", 20, 1250,
                 "Espresso with a small amount of foam or warm milk.", "/kz/iitu/finalexam/images/coffee/cortado.jpg"));
-        products.add(new Product("Iced Americano", 20, 1250,
+        products.add(new Product("Iced Americano", "Coffee", 20, 1250,
                 "Espresso poured over cold water and ice.", "/kz/iitu/finalexam/images/coffee/iced-americano.jpg"));
-        products.add(new Product("Iced Latte", 20, 1500,
+        products.add(new Product("Iced Latte", "Coffee", 20, 1500,
                 "Cold milk and espresso served over ice.", "/kz/iitu/finalexam/images/coffee/iced-latte.jpg"));
-        products.add(new Product("Espresso Tonic", 20, 1950,
+        products.add(new Product("Espresso Tonic", "Coffee", 20, 1950,
                 "Espresso layered over chilled tonic water and ice.", "/kz/iitu/finalexam/images/coffee/espresso-tonic.jpg"));
-        products.add(new Product("Bumble / Orange Coffee", 20, 2000,
+        products.add(new Product("Bumble / Orange Coffee", "Coffee", 20, 2000,
                 "Espresso over orange juice, caramel syrup and ice.", "/kz/iitu/finalexam/images/coffee/bumble-coffee.jpg"));
-        products.add(new Product("Frappuccino / Glacé", 20, 2100,
+        products.add(new Product("Frappuccino / Glacé", "Coffee", 20, 2100,
                 "A chilled coffee blended with ice or served with ice cream.", "/kz/iitu/finalexam/images/coffee/frappe.jpg"));
-        products.add(new Product("Filter Coffee / Batch Brew", 20, 1150,
+        products.add(new Product("Filter Coffee / Batch Brew", "Coffee", 20, 1150,
                 "Black coffee brewed by slowly filtering hot water through ground beans.", "/kz/iitu/finalexam/images/coffee/batch-brew.jpg"));
-        products.add(new Product("V60 / Chemex Pour-Over", 20, 1400,
+        products.add(new Product("V60 / Chemex Pour-Over", "Coffee", 20, 1400,
                 "Hand-poured filter coffee brewed in a V60 or Chemex.", "/kz/iitu/finalexam/images/coffee/pour-over.jpg"));
-        products.add(new Product("Cold Brew", 20, 1750,
+        products.add(new Product("Cold Brew", "Coffee", 20, 1750,
                 "Coffee steeped in cold water for 12 to 24 hours.", "/kz/iitu/finalexam/images/coffee/cold-brew.jpg"));
     }
 
@@ -428,7 +438,15 @@ public class DashboardController {
         if (filter != null)
             search = filter.trim().toLowerCase();
 
+        ToggleButton selected = (ToggleButton) categoryGroup.getSelectedToggle();
+        String category = "All";
+        if (selected != null) {
+            category = selected.getText();
+        }
         for (Product product : products) {
+            if (!category.equalsIgnoreCase("All") && !category.equalsIgnoreCase(product.category)) {
+                continue;
+            }
             if (product.name.toLowerCase().contains(search)) {
                 productContainer.getChildren().add(createProductCard(product));
             }

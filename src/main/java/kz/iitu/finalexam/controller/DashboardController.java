@@ -1,9 +1,13 @@
 package kz.iitu.finalexam.controller;
 
 import javafx.fxml.FXML;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.media.*;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -45,7 +49,9 @@ public class DashboardController {
     @FXML private Label countLabel;
     @FXML private Label orderNumberLabel;
     @FXML private Button orderButton;
+    @FXML private Label cartErrorLabel;
     @FXML private TextField searchField;
+    @FXML private ToggleGroup categoryGroup;
     @FXML private VBox sidebar;
     @FXML private Label logoTop;
     @FXML private Label logoBottom;
@@ -67,19 +73,26 @@ public class DashboardController {
 
     private ArrayList<Node> cartViewNodes;
 
-    private class Product {
+    static class Product {
         String name;
         int stock;
         double price;
+        int teapotPrice;
+        String category;
         String description;
         String imagePath;
+        String ingredients;
+        boolean favorite;
+        boolean cake;
 
-        Product(String name, int stock, double price, String description, String imagePath) {
+        Product(String name, String category, int stock, double price, String description, String imagePath, String ingredients) {
             this.name = name;
+            this.category = category;
             this.stock = stock;
             this.price = price;
             this.description = description;
             this.imagePath = imagePath;
+            this.ingredients = ingredients;
         }
     }
 
@@ -124,6 +137,10 @@ public class DashboardController {
         setupSearch();
         homeView = ((BorderPane) sidebar.getParent()).getCenter();
         addProducts();
+        addDesserts();
+        addSnacks();
+        addIceCream();
+        setupBanner();
         renderProducts("");
         renderCart();
     }
@@ -139,6 +156,13 @@ public class DashboardController {
         cartPanel.setClip(basketClip);
     }
 
+    @FXML
+    private void selectCategory(ActionEvent event) {
+        ToggleButton button = (ToggleButton) event.getSource();
+        button.setSelected(true);
+        renderProducts(searchField.getText());
+    }
+
     private void setupSearch() {
         searchField.textProperty().addListener(new ChangeListener<String>() {
             @Override
@@ -148,41 +172,321 @@ public class DashboardController {
         });
     }
 
+    private void addDessert(String name, String photo, int price, boolean cake,
+                            String description, String ingredients) {
+        Product dessert = new Product(name, "Dessert", 20, price, description,
+                "/kz/iitu/finalexam/images/dessert/" + photo, ingredients);
+        dessert.cake = cake;
+        products.add(dessert);
+    }
+
+    private void addDesserts() {
+        addDessert("Red Velvet Cake", "red-velvet-cake.jpg", 1500, true,
+                "Soft cocoa layers with cream cheese frosting.",
+                "Flour, cocoa, eggs, butter, cream cheese");
+        addDessert("Honey Cake", "honey-cake.jpg", 1200, true,
+                "Thin honey layers softened with sour cream.",
+                "Honey, flour, eggs, butter, sour cream");
+        addDessert("Napoleon Cake", "napoleon-cake.jpg", 1300, true,
+                "Flaky pastry layered with vanilla custard.",
+                "Flour, butter, milk, eggs, vanilla");
+        addDessert("Chocolate Cake", "chocolate-cake.jpg", 1400, true,
+                "Dark chocolate sponge with silky ganache.",
+                "Cocoa, chocolate, flour, eggs, cream");
+        addDessert("Strawberry Cake", "strawberry-cake.jpg", 1550, true,
+                "Light sponge with strawberry and whipped cream.",
+                "Strawberries, cream, eggs, flour");
+        addDessert("Pistachio Cake", "pistachio-cake.jpg", 1700, true,
+                "Pistachio sponge with a delicate nut cream.",
+                "Pistachios, flour, cream, eggs");
+        addDessert("Carrot Cake", "carrot-cake.jpg", 1300, true,
+                "Spiced carrot sponge with walnut pieces.",
+                "Carrots, walnuts, cinnamon, flour, cream cheese");
+        addDessert("Black Forest Cake", "black-forest-cake.jpg", 1600, true,
+                "Chocolate layers with cherries and cream.",
+                "Cocoa, cherries, cream, eggs, flour");
+        addDessert("Cheesecake", "cheesecake.jpg", 1450, true,
+                "Baked vanilla cheesecake on a biscuit base.",
+                "Cream cheese, eggs, biscuits, butter, vanilla");
+        addDessert("Tiramisu Cake", "tiramisu-cake.jpg", 1550, true,
+                "Coffee soaked layers with mascarpone and cocoa.",
+                "Coffee, mascarpone, eggs, ladyfingers, cocoa");
+        addDessert("Chocolate Muffin", "chocolate-muffin.jpg", 700, false,
+                "A soft cocoa muffin with chocolate chunks.",
+                "Flour, cocoa, chocolate, milk, eggs");
+        addDessert("Croissant", "croissant.jpg", 750, false,
+                "A golden pastry with flaky butter layers.",
+                "Flour, butter, milk, yeast");
+        addDessert("Chocolate Brownie", "chocolate-brownie.jpg", 850, false,
+                "Dense chocolate brownie with a crisp top.",
+                "Chocolate, butter, sugar, eggs, flour");
+        addDessert("Macaron", "macaron.jpg", 600, false,
+                "Almond shells with vanilla filling.",
+                "Almond flour, egg whites, sugar, vanilla cream");
+        addDessert("Chocolate Eclair", "chocolate-eclair.jpg", 800, false,
+                "Choux pastry with custard and chocolate glaze.",
+                "Flour, eggs, milk, butter, chocolate");
+        addDessert("Cinnamon Roll", "cinnamon-roll.jpg", 900, false,
+                "A soft cinnamon swirl with cream cheese icing.",
+                "Flour, cinnamon, butter, milk, cream cheese");
+        addDessert("Chocolate Chip Cookie", "chocolate-chip-cookie.jpg", 550, false,
+                "A buttery cookie with chocolate chips.",
+                "Flour, butter, eggs, chocolate chips");
+        addDessert("Glazed Donut", "glazed-donut.jpg", 650, false,
+                "A yeast doughnut with a thin vanilla glaze.",
+                "Flour, milk, yeast, sugar, vanilla");
+        addDessert("Belgian Waffle", "belgian-waffle.jpg", 1000, false,
+                "A golden waffle with a tender center.",
+                "Flour, butter, eggs, milk");
+        addDessert("Apple Pie", "apple-pie.jpg", 950, false,
+                "Buttery pastry filled with cinnamon apples.",
+                "Apples, flour, butter, cinnamon, sugar");
+    }
+
+    private void addSnacks() {
+        products.add(new Product("Chicken Club Sandwich", "Snack", 20, 1750,
+                "Toasted layers of chicken, crisp lettuce and tomato.",
+                "/kz/iitu/finalexam/images/snack/chicken-club-sandwich.jpg",
+                "Bread, chicken, lettuce, tomato, mayonnaise"));
+        products.add(new Product("Grilled Cheese Sandwich", "Snack", 20, 1150,
+                "Golden toast with a melted cheese center.",
+                "/kz/iitu/finalexam/images/snack/grilled-cheese-sandwich.jpg",
+                "Bread, cheddar, butter"));
+        products.add(new Product("Tuna Sandwich", "Snack", 20, 1550,
+                "A creamy tuna filling with crisp cucumber.",
+                "/kz/iitu/finalexam/images/snack/tuna-sandwich.jpg",
+                "Bread, tuna, cucumber, mayonnaise"));
+        products.add(new Product("Turkey Sandwich", "Snack", 20, 1650,
+                "Sliced turkey with fresh greens and mustard.",
+                "/kz/iitu/finalexam/images/snack/turkey-sandwich.jpg",
+                "Bread, turkey, lettuce, mustard"));
+        products.add(new Product("Caprese Panini", "Snack", 20, 1650,
+                "Pressed Italian bread with mozzarella and basil.",
+                "/kz/iitu/finalexam/images/snack/caprese-panini.jpg",
+                "Ciabatta, mozzarella, tomato, basil"));
+        products.add(new Product("Chicken Caesar Wrap", "Snack", 20, 1850,
+                "Grilled chicken and romaine in a soft tortilla.",
+                "/kz/iitu/finalexam/images/snack/chicken-caesar-wrap.jpg",
+                "Tortilla, chicken, romaine, parmesan, Caesar dressing"));
+        products.add(new Product("Falafel Wrap", "Snack", 20, 1450,
+                "Crispy falafel with fresh vegetables and tahini.",
+                "/kz/iitu/finalexam/images/snack/falafel-wrap.jpg",
+                "Flatbread, chickpeas, cucumber, tomato, tahini"));
+        products.add(new Product("Chicken Quesadilla", "Snack", 20, 1750,
+                "A toasted tortilla filled with chicken and melted cheese.",
+                "/kz/iitu/finalexam/images/snack/chicken-quesadilla.jpg",
+                "Tortilla, chicken, cheese, bell pepper"));
+        products.add(new Product("Beef Burger", "Snack", 20, 2050,
+                "A grilled beef patty with lettuce and tomato.",
+                "/kz/iitu/finalexam/images/snack/beef-burger.jpg",
+                "Bun, beef, lettuce, tomato, sauce"));
+        products.add(new Product("Cheeseburger", "Snack", 20, 2250,
+                "Grilled beef with cheddar and tangy pickles.",
+                "/kz/iitu/finalexam/images/snack/cheeseburger.jpg",
+                "Bun, beef, cheddar, pickles, mustard"));
+        products.add(new Product("Chicken Burger", "Snack", 20, 1950,
+                "Crispy chicken with fresh lettuce and a creamy dressing.",
+                "/kz/iitu/finalexam/images/snack/chicken-burger.jpg",
+                "Bun, breaded chicken, lettuce, mayonnaise"));
+        products.add(new Product("French Fries", "Snack", 20, 750,
+                "Thin, golden fries with a light sprinkle of salt.",
+                "/kz/iitu/finalexam/images/snack/french-fries.jpg",
+                "Potatoes, oil, salt"));
+        products.add(new Product("Potato Wedges", "Snack", 20, 850,
+                "Thick potato wedges seasoned with paprika.",
+                "/kz/iitu/finalexam/images/snack/potato-wedges.jpg",
+                "Potatoes, oil, paprika, garlic"));
+        products.add(new Product("Onion Rings", "Snack", 20, 950,
+                "Sweet onion rings in a crunchy coating.",
+                "/kz/iitu/finalexam/images/snack/onion-rings.jpg",
+                "Onions, flour, breadcrumbs, oil"));
+        products.add(new Product("Chicken Nuggets", "Snack", 20, 1150,
+                "Tender chicken bites in a crisp crumb coating.",
+                "/kz/iitu/finalexam/images/snack/chicken-nuggets.jpg",
+                "Chicken, flour, egg, breadcrumbs"));
+        products.add(new Product("Mozzarella Sticks", "Snack", 20, 1350,
+                "Breaded mozzarella with a warm melted center.",
+                "/kz/iitu/finalexam/images/snack/mozzarella-sticks.jpg",
+                "Mozzarella, breadcrumbs, egg, flour"));
+        products.add(new Product("Garlic Bread", "Snack", 20, 650,
+                "Toasted baguette brushed with garlic butter.",
+                "/kz/iitu/finalexam/images/snack/garlic-bread.jpg",
+                "Baguette, butter, garlic, parsley"));
+        products.add(new Product("Cheese Pizza Slice", "Snack", 20, 950,
+                "A pizza slice with tomato sauce and melted mozzarella.",
+                "/kz/iitu/finalexam/images/snack/cheese-pizza-slice.jpg",
+                "Pizza dough, tomato sauce, mozzarella, basil"));
+        products.add(new Product("Pepperoni Pizza Slice", "Snack", 20, 1150,
+                "A pizza slice topped with pepperoni and cheese.",
+                "/kz/iitu/finalexam/images/snack/pepperoni-pizza-slice.jpg",
+                "Pizza dough, tomato sauce, mozzarella, pepperoni"));
+        products.add(new Product("Avocado Toast", "Snack", 20, 1550,
+                "Creamy avocado on sourdough with fresh lemon.",
+                "/kz/iitu/finalexam/images/snack/avocado-toast.jpg",
+                "Sourdough, avocado, lemon, olive oil"));
+    }
+
+    private void addIceCream() {
+        products.add(new Product("Vanilla Ice Cream", "Ice cream", 20, 750,
+                "Creamy vanilla with a soft, smooth finish.",
+                "/kz/iitu/finalexam/images/icecream/vanilla.jpg",
+                "Milk, cream, sugar, vanilla"));
+        products.add(new Product("Chocolate Ice Cream", "Ice cream", 20, 850,
+                "Rich cocoa ice cream with dark chocolate.",
+                "/kz/iitu/finalexam/images/icecream/chocolate.jpg",
+                "Milk, cream, sugar, cocoa, dark chocolate"));
+        products.add(new Product("Strawberry Ice Cream", "Ice cream", 20, 850,
+                "A fruity scoop with ripe strawberry pieces.",
+                "/kz/iitu/finalexam/images/icecream/strawberry.jpg",
+                "Milk, cream, sugar, strawberries"));
+        products.add(new Product("Pistachio Ice Cream", "Ice cream", 20, 1100,
+                "Nutty pistachio ice cream with crushed pistachios.",
+                "/kz/iitu/finalexam/images/icecream/pistachio.jpg",
+                "Milk, cream, sugar, pistachios"));
+        products.add(new Product("Salted Caramel Ice Cream", "Ice cream", 20, 950,
+                "Golden caramel swirls with a pinch of sea salt.",
+                "/kz/iitu/finalexam/images/icecream/salted-caramel.jpg",
+                "Milk, cream, sugar, caramel, sea salt"));
+        products.add(new Product("Mint Chocolate Chip Ice Cream", "Ice cream", 20, 950,
+                "Cool mint ice cream with crisp chocolate chips.",
+                "/kz/iitu/finalexam/images/icecream/mint-chocolate-chip.jpg",
+                "Milk, cream, sugar, mint, chocolate chips"));
+        products.add(new Product("Cookies and Cream Ice Cream", "Ice cream", 20, 950,
+                "Vanilla ice cream with crunchy chocolate cookie pieces.",
+                "/kz/iitu/finalexam/images/icecream/cookies-and-cream.jpg",
+                "Milk, cream, sugar, vanilla, chocolate cookies (wheat)"));
+        products.add(new Product("Mango Ice Cream", "Ice cream", 20, 900,
+                "A tropical scoop blended with mango puree.",
+                "/kz/iitu/finalexam/images/icecream/mango.jpg",
+                "Milk, cream, sugar, mango puree"));
+        products.add(new Product("Coffee Ice Cream", "Ice cream", 20, 900,
+                "Creamy coffee ice cream made with espresso.",
+                "/kz/iitu/finalexam/images/icecream/coffee.jpg",
+                "Milk, cream, sugar, espresso"));
+        products.add(new Product("Blueberry Ice Cream", "Ice cream", 20, 950,
+                "A creamy scoop swirled with blueberry puree.",
+                "/kz/iitu/finalexam/images/icecream/blueberry.jpg",
+                "Milk, cream, sugar, blueberries"));
+    }
+
     private void addProducts() {
-        products.add(new Product("Espresso", 20, 1000,
-                "A short, concentrated shot with a layer of crema.", "/kz/iitu/finalexam/images/coffee/espresso.jpg"));
-        products.add(new Product("Doppio", 20, 1100,
-                "A double shot of espresso, served without milk.", "/kz/iitu/finalexam/images/coffee/doppio.jpg"));
-        products.add(new Product("Americano", 20, 1200,
-                "Espresso topped with hot water.", "/kz/iitu/finalexam/images/coffee/americano.jpg"));
-        products.add(new Product("Cappuccino", 20, 1450,
-                "Espresso with steamed milk and a thick cap of foam.", "/kz/iitu/finalexam/images/coffee/cappuccino.jpg"));
-        products.add(new Product("Caffè Latte", 20, 1475,
-                "Espresso softened with steamed milk and light foam.", "/kz/iitu/finalexam/images/coffee/latte.jpg"));
-        products.add(new Product("Flat White", 20, 1550,
-                "Double espresso with a thin layer of silky microfoam.", "/kz/iitu/finalexam/images/coffee/flat-white.jpg"));
-        products.add(new Product("Vanilla Raf", 20, 1850,
-                "Espresso, cream and vanilla sugar steamed together.", "/kz/iitu/finalexam/images/coffee/raf-coffee.jpg"));
-        products.add(new Product("Mocha / Mochaccino", 20, 1650,
-                "Espresso and steamed milk with chocolate.", "/kz/iitu/finalexam/images/coffee/mocha.jpg"));
-        products.add(new Product("Macchiato / Cortado", 20, 1250,
-                "Espresso with a small amount of foam or warm milk.", "/kz/iitu/finalexam/images/coffee/cortado.jpg"));
-        products.add(new Product("Iced Americano", 20, 1250,
-                "Espresso poured over cold water and ice.", "/kz/iitu/finalexam/images/coffee/iced-americano.jpg"));
-        products.add(new Product("Iced Latte", 20, 1500,
-                "Cold milk and espresso served over ice.", "/kz/iitu/finalexam/images/coffee/iced-latte.jpg"));
-        products.add(new Product("Espresso Tonic", 20, 1950,
-                "Espresso layered over chilled tonic water and ice.", "/kz/iitu/finalexam/images/coffee/espresso-tonic.jpg"));
-        products.add(new Product("Bumble / Orange Coffee", 20, 2000,
-                "Espresso over orange juice, caramel syrup and ice.", "/kz/iitu/finalexam/images/coffee/bumble-coffee.jpg"));
-        products.add(new Product("Frappuccino / Glacé", 20, 2100,
-                "A chilled coffee blended with ice or served with ice cream.", "/kz/iitu/finalexam/images/coffee/frappe.jpg"));
-        products.add(new Product("Filter Coffee / Batch Brew", 20, 1150,
-                "Black coffee brewed by slowly filtering hot water through ground beans.", "/kz/iitu/finalexam/images/coffee/batch-brew.jpg"));
-        products.add(new Product("V60 / Chemex Pour-Over", 20, 1400,
-                "Hand-poured filter coffee brewed in a V60 or Chemex.", "/kz/iitu/finalexam/images/coffee/pour-over.jpg"));
-        products.add(new Product("Cold Brew", 20, 1750,
-                "Coffee steeped in cold water for 12 to 24 hours.", "/kz/iitu/finalexam/images/coffee/cold-brew.jpg"));
+        products.add(new Product("Espresso", "Coffee", 20, 1000,
+                "A short, concentrated shot with a layer of crema.", "/kz/iitu/finalexam/images/coffee/espresso.jpg",
+                "Ground coffee, water"));
+        products.add(new Product("Doppio", "Coffee", 20, 1100,
+                "A double shot of espresso, served without milk.", "/kz/iitu/finalexam/images/coffee/doppio.jpg",
+                "Ground coffee, water"));
+        products.add(new Product("Americano", "Coffee", 20, 1200,
+                "Espresso topped with hot water.", "/kz/iitu/finalexam/images/coffee/americano.jpg",
+                "Espresso, hot water"));
+        products.add(new Product("Cappuccino", "Coffee", 20, 1450,
+                "Espresso with steamed milk and a thick cap of foam.", "/kz/iitu/finalexam/images/coffee/cappuccino.jpg",
+                "Espresso, steamed milk, milk foam"));
+        products.add(new Product("Caffè Latte", "Coffee", 20, 1475,
+                "Espresso softened with steamed milk and light foam.", "/kz/iitu/finalexam/images/coffee/latte.jpg",
+                "Espresso, steamed milk, milk foam"));
+        products.add(new Product("Flat White", "Coffee", 20, 1550,
+                "Double espresso with a thin layer of silky microfoam.", "/kz/iitu/finalexam/images/coffee/flat-white.jpg",
+                "Double espresso, steamed milk"));
+        products.add(new Product("Vanilla Raf", "Coffee", 20, 1850,
+                "Espresso, cream and vanilla sugar steamed together.", "/kz/iitu/finalexam/images/coffee/raf-coffee.jpg",
+                "Espresso, cream, vanilla sugar"));
+        products.add(new Product("Mocha / Mochaccino", "Coffee", 20, 1650,
+                "Espresso and steamed milk with chocolate.", "/kz/iitu/finalexam/images/coffee/mocha.jpg",
+                "Espresso, milk, chocolate"));
+        products.add(new Product("Macchiato / Cortado", "Coffee", 20, 1250,
+                "Espresso with a small amount of foam or warm milk.", "/kz/iitu/finalexam/images/coffee/cortado.jpg",
+                "Espresso, milk"));
+        products.add(new Product("Iced Americano", "Coffee", 20, 1250,
+                "Espresso poured over cold water and ice.", "/kz/iitu/finalexam/images/coffee/iced-americano.jpg",
+                "Espresso, cold water, ice"));
+        products.add(new Product("Iced Latte", "Coffee", 20, 1500,
+                "Cold milk and espresso served over ice.", "/kz/iitu/finalexam/images/coffee/iced-latte.jpg",
+                "Espresso, milk, ice"));
+        products.add(new Product("Espresso Tonic", "Coffee", 20, 1950,
+                "Espresso layered over chilled tonic water and ice.", "/kz/iitu/finalexam/images/coffee/espresso-tonic.jpg",
+                "Espresso, tonic water, ice"));
+        products.add(new Product("Bumble / Orange Coffee", "Coffee", 20, 2000,
+                "Espresso over orange juice, caramel syrup and ice.", "/kz/iitu/finalexam/images/coffee/bumble-coffee.jpg",
+                "Espresso, orange juice, caramel syrup, ice"));
+        products.add(new Product("Frappuccino / Glacé", "Coffee", 20, 2100,
+                "A chilled coffee blended with ice or served with ice cream.", "/kz/iitu/finalexam/images/coffee/frappe.jpg",
+                "Coffee with ice or ice cream"));
+        products.add(new Product("Filter Coffee / Batch Brew", "Coffee", 20, 1150,
+                "Black coffee brewed by slowly filtering hot water through ground beans.", "/kz/iitu/finalexam/images/coffee/batch-brew.jpg",
+                "Ground coffee, filtered water"));
+        products.add(new Product("V60 / Chemex Pour-Over", "Coffee", 20, 1400,
+                "Hand-poured filter coffee brewed in a V60 or Chemex.", "/kz/iitu/finalexam/images/coffee/pour-over.jpg",
+                "Ground coffee, filtered water"));
+        products.add(new Product("Cold Brew", "Coffee", 20, 1750,
+                "Coffee steeped in cold water for 12 to 24 hours.", "/kz/iitu/finalexam/images/coffee/cold-brew.jpg",
+                "Ground coffee, cold water"));
+        addTea("Black Tea", "black-tea.jpg", 700, 1400,
+                "Classic black tea: malty Assam or Earl Grey scented with bergamot.",
+                "Assam or Earl Grey tea, water");
+        addTea("Green Tea", "green-tea.jpg", 700, 1400,
+                "A light infusion of grassy Sencha or fragrant jasmine green tea.",
+                "Sencha or jasmine green tea, water");
+        addTea("Oolong", "oolong.jpg", 800, 1600,
+                "Partially oxidized tea: creamy Milk Oolong or floral Tieguanyin.",
+                "Milk Oolong or Tieguanyin, water");
+        addTea("Herbal Tea", "herbal-tea.jpg", 800, 1500,
+                "A herbal infusion of chamomile, mint or mountain herbs such as thyme.",
+                "Chamomile, mint or mountain herbs, water");
+        addTea("Hibiscus / Karkadeh", "hibiscus-karkadeh.jpg", 775, 1450,
+                "A deep red infusion of hibiscus flowers with a tart finish.",
+                "Hibiscus flowers, water");
+        addTea("Pu-erh", "pu-erh.jpg", 900, 1900,
+                "Yunnan tea in earthy ripe Shu or raw Sheng styles.",
+                "Shu or Sheng Pu-erh, water");
+        addTea("Black Tea with Milk", "black-tea-with-milk.jpg", 800, 1600,
+                "Strong black tea softened with milk, served Kazakh style.",
+                "Black tea, milk, water");
+        addTea("Masala Tea", "masala-tea.jpg", 1550, 2500,
+                "Milk tea simmered with cinnamon, cardamom, ginger and cloves.",
+                "Tea, milk, cinnamon, cardamom, ginger, cloves");
+        addTea("Matcha Latte", "matcha-latte.jpg", 1800, 0,
+                "Whisked green matcha with milk, served hot or iced.",
+                "Matcha, milk");
+        addTea("Chai Latte", "chai-latte.jpg", 1650, 0,
+                "Spiced tea concentrate blended with steamed milk.",
+                "Spiced tea concentrate, steamed milk");
+        addTea("Milk Tea with Millet (Tary)", "milk-tea-with-millet-tary.jpg", 1000, 1900,
+                "Kazakh milk tea with toasted millet for a nutty finish.",
+                "Tea, milk, toasted millet");
+        addTea("Sea Buckthorn Tea", "sea-buckthorn-tea.jpg", 1300, 2250,
+                "Tart sea buckthorn berries with orange, honey and ginger.",
+                "Sea buckthorn, orange, honey, ginger");
+        addTea("Berry Tea", "berry-tea.jpg", 1300, 2250,
+                "Raspberry, currant and strawberry with a touch of mint.",
+                "Raspberry, currant, strawberry, mint");
+        addTea("Passionfruit-Orange Tea", "passionfruit-orange-tea.jpg", 1400, 2350,
+                "Tangy passionfruit and orange in a fragrant fruit infusion.",
+                "Passionfruit, orange");
+        addTea("Tashkent Tea", "tashkent-tea.jpg", 1100, 2050,
+                "Green and black tea with lemon, mint and honey or jam.",
+                "Green and black tea, lemon, mint, honey or jam");
+        addTea("Ginger-Lemon Tea", "ginger-lemon-tea.jpg", 1200, 2100,
+                "Fresh ginger and lemon sweetened with honey.",
+                "Ginger, lemon, honey");
+        addTea("Currant-Mint Tea", "currant-mint-tea.jpg", 1200, 2100,
+                "Bright currant tea finished with fresh mint.",
+                "Currant, mint");
+        addTea("Apple-Cinnamon Tea", "apple-cinnamon-tea.jpg", 1200, 2150,
+                "Sweet apple and warming cinnamon steeped together.",
+                "Apple, cinnamon");
+        addTea("Peach Iced Tea", "peach-iced-tea.jpg", 1300, 0,
+                "Chilled peach tea poured over ice.",
+                "Tea, peach, ice");
+        addTea("Lemon-Mint Iced Tea", "lemon-mint-iced-tea.jpg", 1300, 0,
+                "Cold tea with lemon and fresh mint over ice.",
+                "Tea, lemon, mint, ice");
+        addTea("Berry Iced Tea", "berry-iced-tea.jpg", 1400, 0,
+                "A chilled raspberry or cherry tea served over ice.",
+                "Tea, raspberry or cherry, ice");
+        addTea("Mango-Passionfruit Iced Tea", "mango-passionfruit-iced-tea.jpg", 1450, 0,
+                "Iced tea with sweet mango and tangy passionfruit.",
+                "Tea, mango, passionfruit, ice");
     }
 
     @FXML
@@ -312,6 +616,10 @@ public class DashboardController {
     private void onLogout() {
         try {
             Parent login = FXMLLoader.load(getClass().getResource("/kz/iitu/finalexam/fxml/Login.fxml"));
+            if (player != null) {
+                player.dispose();
+                player = null;
+            }
             Session.logout();
             userSession = null;
             cart.clear();
@@ -416,10 +724,17 @@ public class DashboardController {
         renderCart();
     }
 
+    // Ошибка показывается красной строкой в корзине над кнопкой ORDERING, а не отдельным окном
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, message);
-        alert.initOwner(orderButton.getScene().getWindow());
-        alert.showAndWait();
+        cartErrorLabel.setText(message);
+        cartErrorLabel.setVisible(true);
+        cartErrorLabel.setManaged(true);
+    }
+
+    // Прячем ошибку, когда корзина изменилась или заказ прошёл
+    private void hideError() {
+        cartErrorLabel.setVisible(false);
+        cartErrorLabel.setManaged(false);
     }
 
     private void renderProducts(String filter) {
@@ -428,14 +743,26 @@ public class DashboardController {
         if (filter != null)
             search = filter.trim().toLowerCase();
 
+        ToggleButton selected = (ToggleButton) categoryGroup.getSelectedToggle();
+        String category = "All";
+        if (selected != null) {
+            category = selected.getText();
+        }
+        boolean showBanner = category.equalsIgnoreCase("All") && search.isEmpty() && !featured.isEmpty();
+        coffeeBanner.setVisible(showBanner);
+        coffeeBanner.setManaged(showBanner);
+        updateVideo();
         for (Product product : products) {
+            if (!category.equalsIgnoreCase("All") && !category.equalsIgnoreCase(product.category)) {
+                continue;
+            }
             if (product.name.toLowerCase().contains(search)) {
                 productContainer.getChildren().add(createProductCard(product));
             }
         }
     }
 
-    private Image loadImage(String path) {
+    Image loadImage(String path) {
         try (InputStream input = getClass().getResourceAsStream(path)) {
             if (input == null) {
                 return null;
@@ -446,149 +773,288 @@ public class DashboardController {
         }
     }
 
-    private VBox createProductCard(Product product) {
-        ToggleGroup sizes = new ToggleGroup();
-        Label details = new Label(product.description);
-        details.setWrapText(true);
-        details.getStyleClass().add("secondary-text");
+    private void addTea(String name, String photo, int glassPrice, int teapotPrice, String description, String ingredients) {
+        Product tea = new Product(name, "Tea", 20, glassPrice, description,
+                "/kz/iitu/finalexam/images/tea/" + photo, ingredients);
+        tea.teapotPrice = teapotPrice;
+        products.add(tea);
+    }
 
-        VBox card = new VBox(14);
+    private Button createProductCard(Product product) {
+        Button card = new Button();
+        setupHover(card);
+        card.setGraphic(productHeader(product));
+        card.setAccessibleText(product.name + " - view details");
         card.getStyleClass().add("product-card");
-        card.setPrefWidth(250);
-        card.getChildren().addAll(productHeader(product), details, sizeOptions(sizes), cartButtons(product, sizes));
+        card.setMinSize(250, 245);
+        card.setPrefSize(250, 245);
+        card.setMaxSize(250, 245);
+        card.setOnMouseClicked(new EventHandler<MouseEvent>() {
+            @Override
+            public void handle(MouseEvent event) {
+                if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 1) {
+                    showProductDetails(product);
+                }
+            }
+        });
         return card;
     }
 
-    private HBox productHeader(Product product) {
+    private VBox productHeader(Product product) {
         Image image = loadImage(product.imagePath);
-        ImageView imageView = new ImageView();
-
-        if (image != null)
-            imageView.setImage(image);
-
-        imageView.setFitWidth(64);
-        imageView.setFitHeight(64);
-
-        Rectangle imageClip = new Rectangle(64, 64);
-
-        imageClip.setArcWidth(16);
-        imageClip.setArcHeight(16);
-
-        imageView.setClip(imageClip);
+        ImageView imageView = new ImageView(image);
+        int width = 208;
+        int height = 124;
+        if (image != null && image.getWidth() > 0 && image.getHeight() > 0) {
+            double scale = Math.min(image.getWidth() / width, image.getHeight() / height);
+            double w = width * scale;
+            double h = height * scale;
+            imageView.setViewport(new javafx.geometry.Rectangle2D(
+                    (image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h));
+        }
+        imageView.setFitWidth(width);
+        imageView.setFitHeight(height);
+        Rectangle clip = new Rectangle(width, height);
+        clip.setArcWidth(16);
+        clip.setArcHeight(16);
+        imageView.setClip(clip);
 
         Label nameLabel = new Label(product.name);
         nameLabel.setWrapText(true);
 
         nameLabel.getStyleClass().add("product-name");
 
-        Label stockLabel = new Label(product.stock + " remain");
-        stockLabel.getStyleClass().add("product-stock");
-
         Label priceLabel = new Label(String.format("%.0f ₸", product.price));
 
         priceLabel.getStyleClass().add("product-price");
 
-        VBox productInfo = new VBox(3, nameLabel, stockLabel, priceLabel);
-        return new HBox(12, imageView, productInfo);
+        VBox productInfo = new VBox(3, nameLabel, priceLabel);
+        productInfo.setAlignment(Pos.TOP_CENTER);
+        nameLabel.setMaxWidth(width);
+        nameLabel.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        VBox header = new VBox(7, imageView, productInfo);
+        header.setAlignment(Pos.TOP_CENTER);
+        return header;
     }
 
-    private HBox sizeOptions(ToggleGroup sizeGroup) {
-        HBox sizeBox = new HBox(6);
-        String[] sizes = {"S", "M", "L"};
-        for (String size : sizes) {
-            ToggleButton button = new ToggleButton(size);
-            button.getStyleClass().add("size-button");
-            button.setToggleGroup(sizeGroup);
-            button.setSelected(size.equals("M"));
-            sizeBox.getChildren().add(button);
-        }
+    @FXML private StackPane coffeeBanner;
+    @FXML private ImageView bannerPhoto;
+    @FXML private Label bannerName;
+    @FXML private Label bannerText;
+    @FXML private Button bannerButton;
 
-        sizeGroup.selectedToggleProperty().addListener(
-                new ChangeListener<Toggle>() {
-                    @Override
-                    public void changed(
-                            ObservableValue<? extends Toggle> observable,
-                            Toggle oldValue,
-                            Toggle newValue) {
-                        if (newValue == null && oldValue != null) {
-                            oldValue.setSelected(true);
-                        }
-                    }
+    private final ArrayList<Product> featured = new ArrayList<>();
+    private final Timeline slides = new Timeline();
+    private int slideIndex;
+
+    @FXML private BorderPane dashboardRoot;
+    @FXML private MediaView coffeeVideo;
+    @FXML private VBox bannerCopy;
+    private MediaPlayer player;
+
+    private void setupVideo() {
+        coffeeBanner.prefHeightProperty().bind(dashboardRoot.heightProperty().multiply(0.68));
+        coffeeBanner.setMinHeight(Region.USE_PREF_SIZE);
+        coffeeBanner.setMaxHeight(Region.USE_PREF_SIZE);
+
+        ChangeListener<Number> resize = new ChangeListener<Number>() {
+            @Override
+            public void changed(ObservableValue<? extends Number> value, Number oldSize, Number newSize) {
+                resizeBanner();
+            }
+        };
+        coffeeBanner.widthProperty().addListener(resize);
+        coffeeBanner.heightProperty().addListener(resize);
+
+        java.net.URL file = getClass().getResource("/kz/iitu/finalexam/videos/coffee.mp4");
+        if (file == null) {
+            return;
+        }
+        try {
+            player = new MediaPlayer(new Media(file.toExternalForm()));
+            player.setMute(true);
+            player.setCycleCount(MediaPlayer.INDEFINITE);
+            coffeeVideo.setMediaPlayer(player);
+            player.setOnReady(new Runnable() {
+                @Override
+                public void run() {
+                    resizeBanner();
+                    updateVideo();
                 }
-        );
-
-        Label sizeCaption = new Label("size");
-        sizeCaption.getStyleClass().add("field-caption");
-
-        VBox sizeSection = new VBox(6, sizeCaption, sizeBox);
-        HBox options = new HBox(sizeSection);
-        options.setAlignment(Pos.CENTER_RIGHT);
-        return options;
-    }
-
-    private String selectedSize(ToggleGroup group) {
-        ToggleButton button = (ToggleButton) group.getSelectedToggle();
-        return button.getText();
-    }
-
-    private HBox cartButtons(Product product, ToggleGroup sizes) {
-        Button minus = new Button("-");
-        minus.getStyleClass().add("qty-minus");
-        minus.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                removeFromCart(product.name, selectedSize(sizes));
-            }
-        });
-
-        Button add = new Button("Add to Cart");
-        add.getStyleClass().add("add-button");
-        add.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(add, Priority.ALWAYS);
-        if (product.stock <= 0) {
-            add.setText("Has been sold");
-            add.setDisable(true);
+            });
+            player.setOnError(new Runnable() {
+                @Override
+                public void run() {
+                    coffeeVideo.setVisible(false);
+                }
+            });
+        } catch (MediaException error) {
+            coffeeVideo.setVisible(false);
         }
-        add.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                addToCart(product, selectedSize(sizes));
-            }
-        });
-
-        HBox buttons = new HBox(8, minus, add);
-        buttons.setAlignment(Pos.CENTER);
-        return buttons;
     }
 
-    private void addToCart(Product product, String size) {
-        String key = product.name + "|" + size;
+    // Keep the center of the picture and crop only the excess.
+    private Rectangle2D centerCrop(double width, double height) {
+        double scale = Math.min(width / coffeeBanner.getWidth(), height / coffeeBanner.getHeight());
+        double cropWidth = coffeeBanner.getWidth() * scale;
+        double cropHeight = coffeeBanner.getHeight() * scale;
+        return new Rectangle2D((width - cropWidth) / 2, (height - cropHeight) / 2,
+                cropWidth, cropHeight);
+    }
+
+    private void resizeBanner() {
+        double width = coffeeBanner.getWidth();
+        double height = coffeeBanner.getHeight();
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        Image image = bannerPhoto.getImage();
+        if (image != null && !image.isError()) {
+            bannerPhoto.setViewport(centerCrop(image.getWidth(), image.getHeight()));
+            bannerPhoto.setFitWidth(width);
+            bannerPhoto.setFitHeight(height);
+        }
+        if (player != null) {
+            Media video = player.getMedia();
+            if (video.getWidth() > 0 && video.getHeight() > 0) {
+                coffeeVideo.setViewport(centerCrop(video.getWidth(), video.getHeight()));
+                coffeeVideo.setFitWidth(width);
+                coffeeVideo.setFitHeight(height);
+            }
+        }
+    }
+
+    private void updateVideo() {
+        if (player == null) {
+            return;
+        }
+        if (coffeeBanner.isVisible() && coffeeBanner.getScene() != null) {
+            player.play();
+        } else {
+            player.pause();
+        }
+    }
+
+    private void setupBanner() {
+        for (Product product : products) {
+            if (product.category.equals("Coffee") && product.stock > 0) {
+                featured.add(product);
+            }
+        }
+        if (featured.isEmpty()) {
+            coffeeBanner.setVisible(false);
+            coffeeBanner.setManaged(false);
+            return;
+        }
+        setupVideo();
+        showSlide();
+        slides.getKeyFrames().add(new KeyFrame(Duration.seconds(5), new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                if (coffeeBanner.isVisible() && !coffeeBanner.isHover() && !bannerButton.isFocused()) {
+                    slideIndex++;
+                    if (slideIndex == featured.size()) {
+                        slideIndex = 0;
+                    }
+                    showSlide();
+                }
+            }
+        }));
+        slides.setCycleCount(Timeline.INDEFINITE);
+        coffeeBanner.sceneProperty().addListener(new ChangeListener<javafx.scene.Scene>() {
+            @Override
+            public void changed(ObservableValue<? extends javafx.scene.Scene> value,
+                                javafx.scene.Scene oldScene, javafx.scene.Scene newScene) {
+                if (newScene == null) {
+                    slides.stop();
+                    updateVideo();
+                } else {
+                    slides.playFromStart();
+                    updateVideo();
+                }
+            }
+        });
+    }
+
+    private void showSlide() {
+        Product coffee = featured.get(slideIndex);
+        bannerName.setText(coffee.name);
+        bannerText.setText(coffee.description);
+        bannerButton.setText(String.format("View coffee   %.0f ₸", coffee.price));
+        bannerPhoto.setImage(loadImage(coffee.imagePath));
+        resizeBanner();
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(400), bannerCopy);
+        fadeIn.setFromValue(0.65);
+        fadeIn.setToValue(1);
+        fadeIn.play();
+    }
+
+    @FXML
+    private void openFeatured() {
+        showProductDetails(featured.get(slideIndex));
+    }
+
+    private void setupHover(Button card) {
+        javafx.animation.ScaleTransition scale =
+                new javafx.animation.ScaleTransition(Duration.millis(150), card);
+        card.hoverProperty().addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(ObservableValue<? extends Boolean> value, Boolean old, Boolean over) {
+                double size = over ? 1.025 : 1;
+                scale.stop();
+                scale.setToX(size);
+                scale.setToY(size);
+                scale.play();
+            }
+        });
+    }
+
+    ArrayList<Product> recommendations(Product current) {
+        ArrayList<Product> result = new ArrayList<>();
+        for (Product other : products) {
+            if (other != current && other.stock > 0 && other.category.equals(current.category)) {
+                result.add(other);
+            }
+            if (result.size() == 4) {
+                break;
+            }
+        }
+        return result;
+    }
+
+    void showProductDetails(Product product) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(
+                    "/kz/iitu/finalexam/fxml/ProductDetails.fxml"));
+            Parent page = loader.load();
+            ProductDetailsController details = loader.getController();
+            details.display(this, product, loadImage(product.imagePath));
+            BorderPane dashboard = (BorderPane) sidebar.getParent();
+            dashboard.setCenter(page);
+        } catch (IOException exception) {
+            showError("Could not open product details: " + exception.getMessage());
+        }
+    }
+
+    void returnToMenu() {
+        BorderPane dashboard = (BorderPane) sidebar.getParent();
+        dashboard.setCenter(homeView);
+    }
+
+    void addSelection(String name, String size, double price, int amount) {
+        String key = name + "|" + size;
         CartItem item = cart.get(key);
         if (item == null) {
-            cart.put(key, new CartItem(product.name, size, product.price, 1));
+            cart.put(key, new CartItem(name, size, price, amount));
         } else {
-            item.amount++;
+            item.amount += amount;
         }
         renderCart();
-    }
-
-    private void removeFromCart(String name, String size) {
-        String key = name + "|" + size;
-
-        CartItem item = cart.get(key);
-
-        if (item != null) {
-            if (item.amount > 1) {
-                item.amount--;
-            } else {
-                cart.remove(key);
-            }
-
-            renderCart();
-        }
+        returnToMenu();
     }
 
     private void renderCart() {
+        hideError();
         cartContainer.getChildren().clear();
         if (cart.isEmpty()) {
             Label emptyLabel = new Label("The basket is empty");
@@ -608,6 +1074,7 @@ public class DashboardController {
             nameLabel.getStyleClass().add("product-name");
 
             Label infoLabel = new Label("Amount: " + item.amount + "  Size: " + item.size);
+            nameLabel.setWrapText(true);
             infoLabel.getStyleClass().add("product-stock");
 
             Label priceLabel = new Label(String.format("%.0f ₸", item.price * item.amount));

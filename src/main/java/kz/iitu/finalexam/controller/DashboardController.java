@@ -53,9 +53,6 @@ public class DashboardController {
     @FXML private TextField searchField;
     @FXML private ToggleGroup categoryGroup;
     @FXML private VBox sidebar;
-    @FXML private Label logoTop;
-    @FXML private Label logoBottom;
-    @FXML private Button logoMenuButton;
     @FXML private VBox cartPanel;
     @FXML private Label basketLeft;
     @FXML private Label basketRight;
@@ -70,6 +67,8 @@ public class DashboardController {
     private Timeline basketAnimation = new Timeline();
 
     private Node homeView;
+
+    private ArrayList<Node> productHistory = new ArrayList<>();
 
     private ArrayList<Node> cartViewNodes;
 
@@ -132,7 +131,6 @@ public class DashboardController {
     @FXML
     public void initialize() {
         setupSidebar();
-        updateMenuIcons();
         setupCartPanel();
         setupSearch();
         homeView = ((BorderPane) sidebar.getParent()).getCenter();
@@ -489,19 +487,7 @@ public class DashboardController {
                 "Tea, mango, passionfruit, ice");
     }
 
-    @FXML
-    private void showMenuButton() {
-        move(logoTop, 0, -18);
-        move(logoBottom, 0, 18);
-        fade(logoMenuButton, 1);
-    }
 
-    @FXML
-    private void hideMenuButton() {
-        move(logoTop, 0, 0);
-        move(logoBottom, 0, 0);
-        fade(logoMenuButton, 0);
-    }
 
     @FXML
     private void showBasketIcon() {
@@ -541,34 +527,42 @@ public class DashboardController {
         animation.play();
     }
 
+    private boolean menuOpen = false;
+    private final Timeline menuAnimation = new Timeline();
+
     private void setupSidebar() {
+        sidebar.setPrefWidth(75);
+        sidebar.minWidthProperty().bind(sidebar.prefWidthProperty());
+        sidebar.maxWidthProperty().bind(sidebar.prefWidthProperty());
         Rectangle clip = new Rectangle();
         clip.widthProperty().bind(sidebar.widthProperty());
         clip.heightProperty().bind(sidebar.heightProperty());
         sidebar.setClip(clip);
-
-        for (Node child : sidebar.getChildren()) {
-            if (child instanceof Button) {
-                Button button = (Button) child;
-                button.setMinWidth(180);
-            }
-        }
-        setSidebarWidth(0);
-    }
-
-    private void setSidebarWidth(int width) {
-        sidebar.setMinWidth(width);
-        sidebar.setPrefWidth(width);
-        sidebar.setMaxWidth(width);
     }
 
     @FXML
     private void toggleSidebar() {
-        if (sidebar.getPrefWidth() == 0) {
-            setSidebarWidth(210);
-        } else {
-            setSidebarWidth(0);
+        double start = sidebar.getPrefWidth();
+        menuAnimation.stop();
+        menuOpen = !menuOpen;
+        int width = menuOpen ? 230 : 75;
+
+        for (Node child : sidebar.getChildren()) {
+            if (child instanceof Button) {
+                Button button = (Button) child;
+                if (menuOpen) {
+                    button.setText(button.getAccessibleText());
+                } else {
+                    button.setText("");
+                }
+            }
         }
+
+        menuAnimation.getKeyFrames().setAll(
+            new KeyFrame(Duration.ZERO, new KeyValue(sidebar.prefWidthProperty(), start)),
+            new KeyFrame(Duration.millis(220), new KeyValue(sidebar.prefWidthProperty(), width))
+        );
+        menuAnimation.playFromStart();
     }
 
     @FXML
@@ -647,28 +641,14 @@ public class DashboardController {
 
     private void showInCenter(Node view, ActionEvent event) {
         BorderPane mainPane = (BorderPane) sidebar.getParent();
+        productHistory.clear();
         mainPane.setCenter(view);
         for (Node child : sidebar.getChildren()) {
             child.getStyleClass().remove("menu-button-active");
         }
         ((Button) event.getSource()).getStyleClass().add("menu-button-active");
-        updateMenuIcons();
     }
 
-    private void updateMenuIcons() {
-        for (Node child : sidebar.getChildren()) {
-            if (child instanceof Button) {
-                Node icon = ((Button) child).getGraphic();
-                if (icon != null) {
-                    if (child.getStyleClass().contains("menu-button-active")) {
-                        icon.setEffect(new javafx.scene.effect.ColorAdjust(0, 0, 1, 0));
-                    } else {
-                        icon.setEffect(null);
-                    }
-                }
-            }
-        }
-    }
 
     @FXML
     private void placeOrder() {
@@ -1009,18 +989,7 @@ public class DashboardController {
         });
     }
 
-    ArrayList<Product> recommendations(Product current) {
-        ArrayList<Product> result = new ArrayList<>();
-        for (Product other : products) {
-            if (other != current && other.stock > 0 && other.category.equals(current.category)) {
-                result.add(other);
-            }
-            if (result.size() == 4) {
-                break;
-            }
-        }
-        return result;
-    }
+
 
     void showProductDetails(Product product) {
         try {
@@ -1029,7 +998,24 @@ public class DashboardController {
             Parent page = loader.load();
             ProductDetailsController details = loader.getController();
             details.display(this, product, loadImage(product.imagePath));
+
+            if (page instanceof ScrollPane) {
+                ScrollPane productPage = (ScrollPane) page;
+
+                if (productPage.getContent() instanceof VBox) {
+                    VBox content = (VBox) productPage.getContent();
+                    content.getChildren().add(createRecommendationSection(product));
+                }
+            }
             BorderPane dashboard = (BorderPane) sidebar.getParent();
+            Node currentPage = dashboard.getCenter();
+
+            if (currentPage == homeView) {
+                productHistory.clear();
+            } else if (currentPage != null) {
+                productHistory.add(currentPage);
+            }
+
             dashboard.setCenter(page);
         } catch (IOException exception) {
             showError("Could not open product details: " + exception.getMessage());
@@ -1037,8 +1023,24 @@ public class DashboardController {
     }
 
     void returnToMenu() {
+
         BorderPane dashboard = (BorderPane) sidebar.getParent();
-        dashboard.setCenter(homeView);
+
+        if (!productHistory.isEmpty()) {
+
+            int lastIndex = productHistory.size() - 1;
+
+            Node previousPage = productHistory.get(lastIndex);
+
+            productHistory.remove(lastIndex);
+
+            dashboard.setCenter(previousPage);
+
+        } else {
+
+            dashboard.setCenter(homeView);
+
+        }
     }
 
     void addSelection(String name, String size, double price, int amount) {
@@ -1050,6 +1052,7 @@ public class DashboardController {
             item.amount += amount;
         }
         renderCart();
+        productHistory.clear();
         returnToMenu();
     }
 
@@ -1110,4 +1113,270 @@ public class DashboardController {
 
         orderButton.setDisable(cart.isEmpty());
     }
+
+    // Recommended products
+    private ArrayList<Product> getRecommendedProducts(Product current) {
+
+        ArrayList<Product> result = new ArrayList<>();
+        java.util.Random random = new java.util.Random();
+
+        String[] categories = {
+                "Coffee",
+                "Tea",
+                "Dessert",
+                "Snack",
+                "Ice cream"
+        };
+
+        for (int round = 0; round < 3; round++) {
+
+            for (String category : categories) {
+
+                ArrayList<Product> available = new ArrayList<>();
+
+                for (Product product : products) {
+
+                    if (product.category.equalsIgnoreCase(category)
+                            && product != current
+                            && product.stock > 0
+                            && !result.contains(product)) {
+
+                        available.add(product);
+                    }
+                }
+
+                if (!available.isEmpty()) {
+                    int index = random.nextInt(available.size());
+                    result.add(available.get(index));
+                }
+            }
+        }
+
+        return result;
+    }
+
+    // Small product card
+    private Button createRecommendationCard(Product product) {
+
+        ImageView image = new ImageView();
+
+        image.setImage(loadImage(product.imagePath));
+        image.setFitWidth(132);
+        image.setFitHeight(100);
+        image.setPreserveRatio(true);
+        image.setSmooth(true);
+
+        StackPane imageBox = new StackPane(image);
+        imageBox.setMinSize(132, 100);
+        imageBox.setMaxSize(132, 100);
+
+        Label name = new Label(product.name);
+        name.setWrapText(true);
+        name.setPrefWidth(132);
+        name.setMinHeight(38);
+        name.setMaxHeight(38);
+        name.setAlignment(Pos.CENTER);
+        name.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+
+        name.setStyle(
+                "-fx-font-size: 13px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: #233528;"
+        );
+
+        Label price = new Label(
+                String.format("%.0f \u20B8", product.price)
+        );
+
+        price.setStyle(
+                "-fx-font-size: 16px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: #315F39;"
+        );
+
+        VBox content = new VBox(6);
+        content.setAlignment(Pos.CENTER);
+        content.getChildren().addAll(imageBox, name, price);
+
+        Button card = new Button();
+        card.setGraphic(content);
+
+        card.setMinSize(158, 200);
+        card.setPrefSize(158, 200);
+        card.setMaxSize(158, 200);
+
+        String normalStyle =
+                "-fx-background-color: #FFF8ED;" +
+                "-fx-background-radius: 18;" +
+                "-fx-padding: 10;" +
+                "-fx-cursor: hand;" +
+                "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 8, 0, 0, 3);";
+
+        String hoverStyle =
+                "-fx-background-color: #E1EDD8;" +
+                "-fx-background-radius: 18;" +
+                "-fx-padding: 10;" +
+                "-fx-cursor: hand;" +
+                "-fx-effect: dropshadow(gaussian, rgba(49,95,57,0.25), 12, 0, 0, 4);";
+
+        card.setStyle(normalStyle);
+
+        card.setOnMouseEntered(new EventHandler<javafx.scene.input.MouseEvent>() {
+            @Override
+            public void handle(javafx.scene.input.MouseEvent event) {
+                card.setStyle(hoverStyle);
+            }
+        });
+
+        card.setOnMouseExited(new EventHandler<javafx.scene.input.MouseEvent>() {
+            @Override
+            public void handle(javafx.scene.input.MouseEvent event) {
+                card.setStyle(normalStyle);
+            }
+        });
+
+        card.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                showProductDetails(product);
+            }
+        });
+
+        return card;
+    }
+
+    // Horizontal scrolling animation
+    private void moveRecommendations(ScrollPane scroll, int direction,
+                                     Timeline animation) {
+
+        double contentWidth = scroll.getContent().getBoundsInLocal().getWidth();
+        double visibleWidth = scroll.getViewportBounds().getWidth();
+
+        double distance = contentWidth - visibleWidth;
+
+        if (distance <= 0) {
+            return;
+        }
+
+        double target = scroll.getHvalue() + direction * 340.0 / distance;
+
+        if (target > 1) {
+            target = 1;
+        }
+
+        if (target < 0) {
+            target = 0;
+        }
+
+        animation.stop();
+        animation.getKeyFrames().clear();
+
+        KeyValue value = new KeyValue(
+                scroll.hvalueProperty(),
+                target,
+                javafx.animation.Interpolator.EASE_BOTH
+        );
+
+        KeyFrame frame = new KeyFrame(
+                Duration.millis(350),
+                value
+        );
+
+        animation.getKeyFrames().add(frame);
+        animation.play();
+    }
+
+    // Recommendation section
+    private VBox createRecommendationSection(Product current) {
+
+        VBox section = new VBox(14);
+        section.setAlignment(Pos.CENTER);
+        section.setStyle("-fx-padding: 20 25 30 25;");
+
+        Label title = new Label("You may also like");
+
+        title.setStyle(
+                "-fx-font-size: 25px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-text-fill: #233528;"
+        );
+
+        HBox cards = new HBox(12);
+        cards.setAlignment(Pos.CENTER_LEFT);
+        cards.setStyle("-fx-padding: 10;");
+
+        ArrayList<Product> recommended = getRecommendedProducts(current);
+
+        for (Product product : recommended) {
+            cards.getChildren().add(createRecommendationCard(product));
+        }
+
+        ScrollPane scroll = new ScrollPane(cards);
+
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+
+        scroll.setPannable(true);
+        scroll.setFitToHeight(true);
+        scroll.setMinWidth(0);
+        scroll.setMaxWidth(1028);
+        scroll.setPrefHeight(225);
+        scroll.setMinHeight(225);
+
+        scroll.setStyle(
+                "-fx-background-color: transparent;" +
+                "-fx-background: transparent;" +
+                "-fx-border-color: transparent;" +
+                "-fx-padding: 0;"
+        );
+
+        HBox.setHgrow(scroll, Priority.ALWAYS);
+
+        Button left = new Button("\u276E");
+        Button right = new Button("\u276F");
+
+        String arrowStyle =
+                "-fx-background-color: #478F4F;" +
+                "-fx-background-radius: 50;" +
+                "-fx-text-fill: white;" +
+                "-fx-font-size: 20px;" +
+                "-fx-font-weight: bold;" +
+                "-fx-cursor: hand;";
+
+        left.setStyle(arrowStyle);
+        right.setStyle(arrowStyle);
+
+        left.setMinSize(44, 44);
+        left.setMaxSize(44, 44);
+
+        right.setMinSize(44, 44);
+        right.setMaxSize(44, 44);
+
+        Timeline animation = new Timeline();
+
+        left.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                moveRecommendations(scroll, -1, animation);
+            }
+        });
+
+        right.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                moveRecommendations(scroll, 1, animation);
+            }
+        });
+
+        HBox row = new HBox(12);
+        row.setAlignment(Pos.CENTER);
+        row.setMinWidth(0);
+
+        row.getChildren().addAll(left, scroll, right);
+
+        section.getChildren().addAll(title, row);
+
+        return section;
+    }
+
 }

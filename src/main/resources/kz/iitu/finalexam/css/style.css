@@ -420,3 +420,83 @@
 
 .info-faq-card:hover { -fx-background-color: #F2E4CE; }
 .info-faq-arrow { -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #31663B; }
+
+
+.product-details, .product-details .scroll-pane, .product-details .viewport {
+    -fx-background-color: #F2E4CE;
+}
+.product-details .button-bar {
+    -fx-background-color: #EFDCBB;
+}
+.product-details .label, .product-details .check-box {
+    -fx-text-fill: #233528;
+}
+.product-details .viewport > .vbox {
+    -fx-padding: 14;
+}
+.product-details .combo-box, .product-details .button {
+    -fx-background-color: #E7CCA3;
+    -fx-background-radius: 10;
+    -fx-text-fill: #233528;
+}
+.product-details .confirm-product, .product-details .check-box:selected .box {
+    -fx-background-color: #478F4F;
+}
+.product-details .confirm-product {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.coffee-feature, .drink-page {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+}
+.coffee-feature {
+    -fx-background-color: linear-gradient(to right, #244C32, #397347);
+    -fx-padding: 12 24;
+    -fx-background-radius: 22;
+}
+.coffee-feature .label { -fx-text-fill: #FFF8ED; }
+.feature-name, .drink-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+.feature-action, .drink-back, .drink-options .button, .drink-options .combo-box {
+    -fx-background-color: #EFDCBB;
+    -fx-text-fill: #233528;
+    -fx-background-radius: 12;
+    -fx-padding: 8 14;
+    -fx-cursor: hand;
+}
+.feature-action:hover, .drink-back:hover { -fx-background-color: #FFEFD2; }
+.product-card:hover {
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(42,66,37,0.22), 18, 0, 0, 5);
+}
+.drink-page, .drink-page > .viewport {
+    -fx-background-color: #F2E4CE;
+    -fx-background: #F2E4CE;
+}
+.drink-body { -fx-padding: 20 22 32 22; }
+.drink-options {
+    -fx-background-color: #FFF8ED;
+    -fx-background-radius: 22;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(74,54,24,0.10), 14, 0, 0, 4);
+}
+.drink-options .label, .drink-options .check-box { -fx-text-fill: #233528; }
+.drink-options .drink-muted { -fx-text-fill: #51614E; }
+.drink-options .drink-price {
+    -fx-text-fill: #315F39;
+    -fx-font-weight: bold;
+    -fx-font-size: 22px;
+}
+.drink-bold, .feature-action { -fx-font-weight: bold; }
+.drink-options .button.drink-add {
+    -fx-background-color: #478F4F;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 16px;
+    -fx-padding: 12;
+}
+.drink-options .button.drink-add:hover { -fx-background-color: #315F39; }

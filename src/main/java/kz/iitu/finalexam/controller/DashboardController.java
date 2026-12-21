@@ -49,6 +49,7 @@ public class DashboardController {
     @FXML private Label countLabel;
     @FXML private Label orderNumberLabel;
     @FXML private Button orderButton;
+    @FXML private Label cartErrorLabel;
     @FXML private TextField searchField;
     @FXML private ToggleGroup categoryGroup;
     @FXML private VBox sidebar;
@@ -723,10 +724,17 @@ public class DashboardController {
         renderCart();
     }
 
+    // Ошибка показывается красной строкой в корзине над кнопкой ORDERING, а не отдельным окном
     private void showError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, message);
-        alert.initOwner(orderButton.getScene().getWindow());
-        alert.showAndWait();
+        cartErrorLabel.setText(message);
+        cartErrorLabel.setVisible(true);
+        cartErrorLabel.setManaged(true);
+    }
+
+    // Прячем ошибку, когда корзина изменилась или заказ прошёл
+    private void hideError() {
+        cartErrorLabel.setVisible(false);
+        cartErrorLabel.setManaged(false);
     }
 
     private void renderProducts(String filter) {
@@ -1046,6 +1054,7 @@ public class DashboardController {
     }
 
     private void renderCart() {
+        hideError();
         cartContainer.getChildren().clear();
         if (cart.isEmpty()) {
             Label emptyLabel = new Label("The basket is empty");

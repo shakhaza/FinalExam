@@ -500,3 +500,12 @@
     -fx-padding: 12;
 }
 .drink-options .button.drink-add:hover { -fx-background-color: #315F39; }
+
+/* Ошибка в корзине (вместо отдельного окна) */
+.cart-error {
+    -fx-background-color: #F6D3CC;
+    -fx-text-fill: #8E2A1C;
+    -fx-background-radius: 10;
+    -fx-padding: 8 12;
+    -fx-font-size: 13px;
+}

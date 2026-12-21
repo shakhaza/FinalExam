@@ -417,6 +417,13 @@
 
                 </HBox>
 
+                <Label fx:id="cartErrorLabel"
+                       styleClass="cart-error"
+                       wrapText="true"
+                       maxWidth="Infinity"
+                       visible="false"
+                       managed="false"/>
+
                 <Button fx:id="orderButton"
                         onAction="#placeOrder"
                         disable="true"

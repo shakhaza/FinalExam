@@ -160,12 +160,11 @@ public class VerifyEmailController {
     // Open dashboard
     private void finishLogin() {
 
-        String error = DashboardAccess.open(
+        String error = DashboardAccess.showDashboard(
                 submitButton.getScene(), userSession
         );
 
         if (error != null) {
-
             showError(error);
             submitButton.setText("Retry");
         }

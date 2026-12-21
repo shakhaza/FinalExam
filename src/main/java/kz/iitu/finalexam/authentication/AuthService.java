@@ -1,10 +1,12 @@
 package kz.iitu.finalexam.authentication;
 
+import kz.iitu.finalexam.DataBase.DataBaseConnection;
 import kz.iitu.finalexam.model.Account;
 import kz.iitu.finalexam.repository.UserRepository;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Locale;
 
@@ -49,31 +51,42 @@ public class AuthService {
     }
 
     // Login
-    public LoginAttempt login(String email, String password) throws SQLException, IOException, InterruptedException {
+    public LoginAttempt login(String email, String password)
+            throws SQLException, IOException, InterruptedException {
 
         email = email.trim().toLowerCase(Locale.ROOT);
+
         if (email.isEmpty() || password.isEmpty())
             return null;
 
+        try (Connection connection = DataBaseConnection.getConnection()) {
 
-        Account account = users.account(email);
+            Account account = users.account(connection, email);
 
-        if (account == null)
-            return loginOldAccount(email, password);
+            if (account != null) {
 
+                if (password.getBytes(StandardCharsets.UTF_8).length > 72)
+                    return null;
 
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72)
-            return null;
+                boolean correctPassword = passwords.checkPassword(
+                        password, account.getHash()
+                );
 
+                if (!correctPassword)
+                    return null;
 
-        boolean correctPassword = passwords.checkPassword(password, account.getHash());
+                UserSession user = new UserSession(account.getId(), account.getName(), email, null);
+                LoginAttempt attempt = new LoginAttempt(user, null);
+                TrustedDevice device = new TrustedDevice();
 
-        if (!correctPassword)
-            return null;
+                if (user.getUserId() != null && device.isTrusted(connection, user))
+                    attempt.trusted = true;
 
+                return attempt;
+            }
+        }
 
-        UserSession user = new UserSession(account.getId(), account.getName(), email, null);
-        return new LoginAttempt(user, null);
+        return loginOldAccount(email, password);
     }
 
     // Send login verification code
@@ -186,25 +199,17 @@ public class AuthService {
 
         private UserSession user;
         private String migrationHash;
+        private boolean trusted;
 
         private LoginAttempt(UserSession user, String migrationHash) {
             this.user = user;
             this.migrationHash = migrationHash;
         }
 
-        public UserSession trustedSession(TrustedDevice device) {
+        public UserSession trustedSession() {
 
-            if (migrationHash != null)
-                return null;
-
-
-            if (user.getUserId() == null)
-                return null;
-
-
-            if (device.isTrusted(user))
+            if (trusted)
                 return user;
-
 
             return null;
         }

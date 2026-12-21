@@ -12,32 +12,54 @@ import java.util.UUID;
 public class UserRepository {
 
     public Account account(String email) throws SQLException, IOException {
-        String sql = "SELECT * FROM users WHERE LOWER(email) = LOWER(?)";
-        try (Connection connection = DataBaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DataBaseConnection.getConnection()) {
+            return account(connection, email);
+        }
+    }
 
+    public Account account(Connection connection, String email) throws SQLException {
+        String sql = "SELECT supabase_id, full_name, password " + "FROM users WHERE LOWER(email) = LOWER(?)";
+
+        try(PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, email);
 
             ResultSet rs = ps.executeQuery();
+
             if (rs.next()) {
                 Account account = new Account(rs.getString("supabase_id"), rs.getString("full_name"), rs.getString("password"));
+
                 return account;
             }
+
             return null;
         }
     }
 
 
     public void insertVerified(UserSession user, String hash) throws SQLException, IOException {
-        String sql = "INSERT INTO users " + "(full_name, email, password, supabase_id) " + "VALUES (?, ?, ?, ?)";
-        try (Connection connection = DataBaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            ps.setString(1, user.getName());
-            ps.setString(2, user.getEmail());
-            ps.setString(3, hash);
-            ps.setObject(4, UUID.fromString(user.getUserId()));
-            ps.executeUpdate();
+        String sql = "INSERT INTO users (full_name, email, password, supabase_id) " + "VALUES (?, ?, ?, ?)";
+
+        try (Connection connection = DataBaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+
+                ps.setString(1, user.getName());
+                ps.setString(2, user.getEmail());
+                ps.setString(3, hash);
+                ps.setObject(4, UUID.fromString(user.getUserId()));
+
+                ps.executeUpdate();
+
+                saveProfile(connection, user);
+
+                connection.commit();
+
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
         }
     }
 
@@ -60,20 +82,20 @@ public class UserRepository {
         try (Connection connection = DataBaseConnection.getConnection()) {
             connection.setAutoCommit(false);
 
-            try(Statement statement = connection.createStatement();
-                PreparedStatement ps = connection.prepareStatement(sql)) {
+            try (Statement statement = connection.createStatement();
+                 PreparedStatement ps = connection.prepareStatement(sql)) {
 
                 statement.execute("SET LOCAL lock_timeout = '3s'");
                 statement.execute("LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE");
 
-                if (userExists(connection,user))
+                if (userExists(connection, user))
                     throw new SQLException("User already exists", "P0002");
 
-                String name = findProfileName(connection,user);
+                String name = findProfileName(connection, user);
 
                 ps.setString(1, name);
                 ps.setString(2, user.getEmail());
-                ps.setString(3,hash);
+                ps.setString(3, hash);
                 ps.setObject(4, UUID.fromString(user.getUserId()));
 
                 ps.executeUpdate();
@@ -90,41 +112,25 @@ public class UserRepository {
 
 
     // Save profile after login
-    public void saveProfile(UserSession session) throws SQLException, IOException {
+    private void saveProfile(Connection connection, UserSession user) throws SQLException {
 
-        String sql = "INSERT INTO profiles (supabase_id, full_name, email) VALUES (?, ?, ?) " +
-                "ON CONFLICT (supabase_id) DO NOTHING";
+        String sql = "INSERT INTO profiles (supabase_id, full_name, email) " + "VALUES (?, ?, ?) " + "ON CONFLICT (supabase_id) DO NOTHING";
 
-        try (Connection connection = DataBaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            ps.setObject(1, UUID.fromString(session.getUserId()));
-            ps.setString(2, session.getName());
-            ps.setString(3, session.getEmail());
+            ps.setObject(1, UUID.fromString(user.getUserId()));
+            ps.setString(2, user.getName());
+            ps.setString(3, user.getEmail());
 
             ps.executeUpdate();
         }
     }
 
-    public boolean profilesExists(String userId) throws SQLException, IOException {
-        String sql = "SELECT id FROM profiles WHERE supabase_id = ?";
-
-        try (Connection connection = DataBaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
-            ps.setObject(1, UUID.fromString(userId));
-
-            ResultSet rs = ps.executeQuery();
-            return rs.next();
-        }
-    }
 
     // Check if user already exists
-    private boolean userExists(Connection connection, UserSession user)
-            throws SQLException {
+    private boolean userExists(Connection connection, UserSession user) throws SQLException {
 
-        String sql = "SELECT id FROM users " +
-                "WHERE LOWER(email) = LOWER(?) OR supabase_id = ?";
+        String sql = "SELECT id FROM users " + "WHERE LOWER(email) = LOWER(?) OR supabase_id = ?";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
@@ -156,15 +162,14 @@ public class UserRepository {
     }
 
     // Check trusted device
-    public boolean checkDevice(UUID userId, byte[] tokenHash)
-            throws SQLException, IOException {
+    public boolean checkDevice(Connection connection, UUID userId, byte[] tokenHash)
+            throws SQLException {
 
         String sql = "SELECT 1 FROM coffee_trusted_devices " +
                 "WHERE supabase_id = ? AND token_hash = ? " +
                 "AND expires_at > NOW()";
 
-        try (Connection connection = DataBaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
             ps.setObject(1, userId);
             ps.setBytes(2, tokenHash);

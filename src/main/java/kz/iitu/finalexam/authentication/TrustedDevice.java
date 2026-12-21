@@ -9,6 +9,7 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.UUID;
 
@@ -47,12 +48,13 @@ public class TrustedDevice {
 
 
     // Check device
-    public boolean isTrusted(UserSession session) {
+    public boolean isTrusted(Connection connection, UserSession session) {
 
         UUID id = UUID.fromString(session.getUserId());
         Path file = folder.resolve(id + ".device");
 
         try {
+
             if (!Files.isRegularFile(file))
                 return false;
 
@@ -63,9 +65,7 @@ public class TrustedDevice {
 
             byte[] tokenHash = hash(token);
 
-            boolean trusted = repository.checkDevice(id, tokenHash);
-
-            return trusted;
+            return repository.checkDevice(connection, id, tokenHash);
 
         } catch (IOException | SQLException e) {
             return false;

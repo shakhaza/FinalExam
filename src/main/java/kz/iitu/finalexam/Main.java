@@ -20,12 +20,7 @@ public class Main extends Application {
         stage.show();
     }
 
-    public static void main(String[] args) throws SQLException {
-        try (Connection con = getConnection()) {
-            System.out.println("Connected to the Database Successfully!");
-        } catch (Exception e) {
-            System.out.println("Database connection failed" + e.getMessage());
-        }
+    public static void main(String[] args)  {
         launch(args);
     }
 }

@@ -1,6 +1,6 @@
 package kz.iitu.finalexam.model.order;
 
-// Статус «Preparing»: заказ готовится. Следующий статус — Ready.
+
 public class PreparingState implements OrderState {
 
     @Override

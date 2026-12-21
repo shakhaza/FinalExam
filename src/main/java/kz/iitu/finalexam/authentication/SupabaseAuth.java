@@ -123,6 +123,4 @@ public class SupabaseAuth {
             throw new IOException("Verification failed: HTTP " + response.statusCode());
         return readSession(response.body());
     }
-
-
 }

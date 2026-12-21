@@ -9,6 +9,7 @@ import java.io.IOException;
 
 public class DashboardAccess {
 
+    // Open dashboard
     public static String showDashboard(Scene scene, UserSession session) {
 
         try {
@@ -16,7 +17,6 @@ public class DashboardAccess {
             FXMLLoader loader = new FXMLLoader(DashboardAccess.class.getResource("/kz/iitu/finalexam/fxml/DashBoard.fxml"));
 
             Parent root = loader.load();
-
             DashboardController controller = loader.getController();
 
             controller.setUserSession(session);
@@ -26,6 +26,7 @@ public class DashboardAccess {
             return null;
 
         } catch (IOException e) {
+            e.printStackTrace();
             return "Could not load dashboard!";
         }
     }

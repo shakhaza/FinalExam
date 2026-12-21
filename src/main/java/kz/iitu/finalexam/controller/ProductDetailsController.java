@@ -56,13 +56,13 @@ public class ProductDetailsController {
             temperature.getItems().addAll("Hot", "Iced");
             temperature.setValue("Hot");
         }
-        boolean dessert = (product.category.equals("Dessert") || product.category.equals("Snack") || product.category.equals("Ice cream"));
+        boolean dessert = (product.category.equals("Coffee") || product.category.equals("Dessert") || product.category.equals("Snack") || product.category.equals("Ice cream"));
         servingRow.setVisible(!dessert);
         servingRow.setManaged(!dessert);
         dessertOptions.setVisible(dessert);
         dessertOptions.setManaged(dessert);
         if (dessert) {
-            setupDessertOptions();
+            setupSizeButtons();
         } else if (tea) {
             serving.getItems().add("Glass");
             if (product.teapotPrice > 0) {
@@ -80,22 +80,22 @@ public class ProductDetailsController {
     }
 
     private int pieces = 1;
-    private String dessertSize = "S";
+    private String selectedSize = "S";
 
-    private void setupDessertOptions() {
+    private void setupSizeButtons() {
         ToggleGroup group = new ToggleGroup();
         if (product.cake) {
             for (int i = 1; i <= 8; i++) {
-                addDessertButton(group, i + "/8", i);
+                addSizeButton(group, i + "/8", i);
             }
         } else {
-            addDessertButton(group, "S", 1);
-            addDessertButton(group, "M", 1);
-            addDessertButton(group, "L", 1);
+            addSizeButton(group, "S", 1);
+            addSizeButton(group, "M", 1);
+            addSizeButton(group, "L", 1);
         }
     }
 
-    private void addDessertButton(ToggleGroup group, String text, int part) {
+    private void addSizeButton(ToggleGroup group, String text, int part) {
         ToggleButton button = new ToggleButton(text);
         button.setToggleGroup(group);
         button.setPrefSize(68, 36);
@@ -105,7 +105,7 @@ public class ProductDetailsController {
             public void handle(ActionEvent event) {
                 button.setSelected(true);
                 pieces = part;
-                dessertSize = text;
+                selectedSize = text;
                 for (Toggle option : group.getToggles()) {
                     ToggleButton item = (ToggleButton) option;
                     if (item.isSelected()) {
@@ -118,7 +118,7 @@ public class ProductDetailsController {
             }
         });
         dessertOptions.getChildren().add(button);
-        if (group.getToggles().size() == 1) {
+        if ((product.category.equals("Coffee") && text.equals("M")) || (!product.category.equals("Coffee") && group.getToggles().size() == 1)) {
             button.fire();
         }
     }
@@ -154,10 +154,10 @@ public class ProductDetailsController {
             return value * pieces;
         }
         if (product.category.equals("Dessert") || product.category.equals("Snack") || product.category.equals("Ice cream")) {
-            if (dessertSize.equals("M")) {
+            if (selectedSize.equals("M")) {
                 return value + 200;
             }
-            if (dessertSize.equals("L")) {
+            if (selectedSize.equals("L")) {
                 return value + 400;
             }
             return value;
@@ -227,7 +227,7 @@ public class ProductDetailsController {
                 name += " + " + names[i];
             }
         }
-        String size = (product.category.equals("Dessert") || product.category.equals("Snack") || product.category.equals("Ice cream")) ? dessertSize : serving.getValue();
+        String size = (product.category.equals("Coffee") || product.category.equals("Dessert") || product.category.equals("Snack") || product.category.equals("Ice cream")) ? selectedSize : serving.getValue();
         dashboard.addSelection(name, size, price(), count);
     }
 }

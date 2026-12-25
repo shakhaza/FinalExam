@@ -1,0 +1,3 @@
+database.url=jdbc:postgresql://localhost:5432/coffee_house
+database.user=YOUR_DATABASE_USER
+database.password=YOUR_DATABASE_PASSWORD

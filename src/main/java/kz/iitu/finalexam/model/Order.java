@@ -15,6 +15,7 @@ public class Order {
     private OrderState state;
     private int total;
     private String createdAt;
+    private long createdMillis;   // то же время в миллисекундах, чтобы посчитать, готов ли заказ
     private ArrayList<OrderItem> items = new ArrayList<>();
 
     // Новый заказ, который ещё не сохранён в базе
@@ -26,7 +27,7 @@ public class Order {
 
     // Заказ, прочитанный из базы. Статус из базы превращаем в объект состояния:
     // "Ready" — ReadyState, всё остальное (в том числе старый "New") — PreparingState
-    public Order(int id, String userId, String number, String status, int total, String createdAt) {
+    public Order(int id, String userId, String number, String status, int total, String createdAt, long createdMillis) {
         this.id = id;
         this.userId = userId;
         this.number = number;
@@ -36,6 +37,7 @@ public class Order {
             this.state = new PreparingState();
         this.total = total;
         this.createdAt = createdAt;
+        this.createdMillis = createdMillis;
     }
 
     public void addItem(OrderItem item) {
@@ -52,21 +54,24 @@ public class Order {
         return total;
     }
 
-    // Статус меняет поток таймера (PreparationTimer), а читает главный поток экрана.
-    // Поэтому три метода со статусом synchronized: пока один поток меняет state, другой его не читает.
-
     // Активный заказ — тот, который ещё готовится
-    public synchronized boolean isActive() {
+    public boolean isActive() {
         return state.isActive();
     }
 
+    // Прошло ли с момента заказа столько секунд, сколько нужно на приготовление
+    public boolean isPreparationFinished(int seconds) {
+        long passed = System.currentTimeMillis() - createdMillis;
+        return passed >= seconds * 1000L;
+    }
+
     // Название статуса: "Preparing" или "Ready"
-    public synchronized String getStatus() {
+    public String getStatus() {
         return state.getName();
     }
 
     // Переводит заказ в следующий статус (Preparing -> Ready)
-    public synchronized void moveToNextStatus() {
+    public void moveToNextStatus() {
         state = state.next();
     }
 
@@ -94,8 +99,9 @@ public class Order {
         return createdAt;
     }
 
-    public void setCreatedAt(String createdAt) {
+    public void setCreatedAt(String createdAt, long createdMillis) {
         this.createdAt = createdAt;
+        this.createdMillis = createdMillis;
     }
 
     public ArrayList<OrderItem> getItems() {

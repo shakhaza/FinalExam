@@ -7,7 +7,7 @@
 <VBox spacing="20" styleClass="menu-content" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="kz.iitu.finalexam.controller.HistoryController">
 
     <Label styleClass="title" text="History"/>
-    <Label styleClass="secondary-text" text="Completed and cancelled orders"/>
+    <Label styleClass="secondary-text" text="All your orders and their statuses"/>
 
     <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="product-scroll" VBox.vgrow="ALWAYS">
         <VBox fx:id="ordersContainer" maxWidth="520" spacing="12"/>

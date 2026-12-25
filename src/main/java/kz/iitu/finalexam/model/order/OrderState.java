@@ -10,7 +10,7 @@ public interface OrderState {
     // Название статуса для экрана и базы
     String getName();
 
-    // true — заказ ещё в работе (экран Orders), false — готов (экран History)
+    // true — заказ ещё готовится, false — уже готов
     boolean isActive();
 
     // Следующий статус заказа

@@ -60,7 +60,7 @@ public class DashboardController {
     @FXML private Label basketLeft;
     @FXML private Label basketRight;
     @FXML private ImageView basketIcon;
-    @FXML private Label userNameLabel;
+    @FXML private Button userNameButton;
     @FXML private MenuButton notifications;
     @FXML private MenuItem emptyNotifications;
 
@@ -126,7 +126,13 @@ public class DashboardController {
             name = userSession.getEmail();
         }
 
-        userNameLabel.setText("👤 " + name + "");
+        userNameButton.setText("👤 " + name);
+    }
+
+    // Новое имя из Settings: UserSession менять нельзя, поэтому создаём новую с этим именем
+    public void updateUserName(String name) {
+        setUserSession(new UserSession(userSession.getUserId(), name,
+                userSession.getEmail(), userSession.getAccessToken()));
     }
 
     @FXML
@@ -592,14 +598,15 @@ public class DashboardController {
         showInCenter(homeView, event);
     }
 
+    // Профиль открывается по нажатию на имя в шапке
     @FXML
     private void showProfile(ActionEvent event) {
         openView("Profile.fxml", event);
     }
 
     @FXML
-    private void showOrders(ActionEvent event) {
-        openView("Orders.fxml", event);
+    private void showSettings(ActionEvent event) {
+        openView("Settings.fxml", event);
     }
 
     @FXML
@@ -634,10 +641,12 @@ public class DashboardController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/" + fileName));
             Node view = loader.load();
             Object controller = loader.getController();
-            if (controller instanceof ProfileController profileController) {
-                profileController.showProfile(userSession);
-            } else if (controller instanceof OrderListController orderListController) {
-                orderListController.showOrders(userSession);
+            if (controller instanceof ProfileController) {
+                ((ProfileController) controller).showProfile(userSession);
+            } else if (controller instanceof HistoryController) {
+                ((HistoryController) controller).showHistory(userSession);
+            } else if (controller instanceof SettingsController) {
+                ((SettingsController) controller).showSettings(userSession, this);
             }
             showInCenter(view, event);
         } catch (IOException exception) {
@@ -651,7 +660,11 @@ public class DashboardController {
         for (Node child : sidebar.getChildren()) {
             child.getStyleClass().remove("menu-button-active");
         }
-        ((Button) event.getSource()).getStyleClass().add("menu-button-active");
+        // Имя в шапке — не пункт меню, поэтому его не подсвечиваем
+        Button button = (Button) event.getSource();
+        if (button != userNameButton) {
+            button.getStyleClass().add("menu-button-active");
+        }
         updateMenuIcons();
     }
 

@@ -11,24 +11,37 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.UUID;
 
 // Хранилище заказов (паттерн Repository): весь SQL для таблиц orders и order_items.
 public class OrderRepository {
+    // База далеко, и подключение к ней долгое. Поэтому подключаемся один раз и используем
+    // это соединение для всех запросов. Поле static: оно общее для всех экранов.
+    private static Connection connection;
+
+    // Возвращает открытое соединение; если его нет или связь оборвалась, подключается заново
+    private Connection getConnection() throws SQLException, IOException {
+        if (connection == null || !connection.isValid(3))
+            connection = DataBaseConnection.getConnection();
+        return connection;
+    }
 
     // Сохраняет заказ вместе с позициями в одной транзакции: либо всё, либо ничего
     public void save(Order order) throws SQLException, IOException {
-        try (Connection connection = DataBaseConnection.getConnection()) {
-            connection.setAutoCommit(false);
-            try {
-                int orderId = insertOrder(connection, order);
-                insertItems(connection, orderId, order.getItems());
-                connection.commit();
-                order.setId(orderId);
-            } catch (SQLException e) {
-                connection.rollback();
-                throw e;
-            }
+        Connection connection = getConnection();
+        connection.setAutoCommit(false);
+        try {
+            int orderId = insertOrder(connection, order);
+            insertItems(connection, orderId, order.getItems());
+            connection.commit();
+            order.setId(orderId);
+        } catch (SQLException e) {
+            connection.rollback();
+            throw e;
+        } finally {
+            // соединение общее, поэтому возвращаем обычный режим
+            connection.setAutoCommit(true);
         }
     }
 
@@ -38,30 +51,26 @@ public class OrderRepository {
                 + "WHERE user_id = ? ORDER BY created_at DESC, id DESC";
         ArrayList<Order> orders = new ArrayList<>();
 
-        try (Connection connection = DataBaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
+        Connection connection = getConnection();
 
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setObject(1, UUID.fromString(userId));
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next())
                     orders.add(readOrder(rs));
             }
-
-            for (int i = 0; i < orders.size(); i++)
-                loadItems(connection, orders.get(i));
         }
 
+        loadItems(connection, userId, orders);
         return orders;
     }
 
-    // Записывает новый статус заказа (его вызывает поток таймера, когда заказ готов)
+    // Записывает новый статус заказа (его вызывает OrdersService, когда заказ готов)
     public void updateStatus(int orderId, String status) throws SQLException, IOException {
         String sql = "UPDATE orders SET status = ? WHERE id = ?";
 
-        try (Connection connection = DataBaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-
+        try (PreparedStatement ps = getConnection().prepareStatement(sql)) {
             ps.setString(1, status);
             ps.setInt(2, orderId);
 
@@ -85,7 +94,7 @@ public class OrderRepository {
 
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
-                order.setCreatedAt(formatTime(now));
+                order.setCreatedAt(formatTime(now), now.getTime());
                 return rs.getInt("id");
             }
         }
@@ -109,12 +118,21 @@ public class OrderRepository {
         }
     }
 
-    // Читает позиции одного заказа и добавляет их в объект Order
-    private void loadItems(Connection connection, Order order) throws SQLException {
-        String sql = "SELECT name, size, quantity, unit_price FROM order_items WHERE order_id = ? ORDER BY id";
+    // Читает позиции всех заказов пользователя одним запросом и раскладывает их по заказам.
+    // Отдельный запрос на каждый заказ был бы медленным: чем больше заказов, тем дольше ждать.
+    private void loadItems(Connection connection, String userId, ArrayList<Order> orders) throws SQLException {
+        // Ключ — id заказа, чтобы быстро найти, к какому заказу относится позиция
+        HashMap<Integer, Order> ordersById = new HashMap<>();
+        for (int i = 0; i < orders.size(); i++)
+            ordersById.put(orders.get(i).getId(), orders.get(i));
+
+        String sql = "SELECT order_items.order_id, order_items.name, order_items.size, "
+                + "order_items.quantity, order_items.unit_price "
+                + "FROM order_items JOIN orders ON orders.id = order_items.order_id "
+                + "WHERE orders.user_id = ? ORDER BY order_items.id";
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, order.getId());
+            ps.setObject(1, UUID.fromString(userId));
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -124,7 +142,9 @@ public class OrderRepository {
                             rs.getInt("quantity"),
                             rs.getInt("unit_price")
                     );
-                    order.addItem(item);
+                    Order order = ordersById.get(rs.getInt("order_id"));
+                    if (order != null)
+                        order.addItem(item);
                 }
             }
         }
@@ -132,13 +152,19 @@ public class OrderRepository {
 
     // Создаёт объект Order из текущей строки результата
     private Order readOrder(ResultSet rs) throws SQLException {
+        Timestamp createdAt = rs.getTimestamp("created_at");
+        long createdMillis = 0;
+        if (createdAt != null)
+            createdMillis = createdAt.getTime();
+
         return new Order(
                 rs.getInt("id"),
                 rs.getString("user_id"),
                 rs.getString("number"),
                 rs.getString("status"),
                 rs.getInt("total"),
-                formatTime(rs.getTimestamp("created_at"))
+                formatTime(createdAt),
+                createdMillis
         );
     }
 

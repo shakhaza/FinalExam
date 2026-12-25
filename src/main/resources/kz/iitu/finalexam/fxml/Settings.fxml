@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="20" styleClass="menu-content" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="kz.iitu.finalexam.controller.SettingsController">
+
+    <Label styleClass="title" text="Settings"/>
+    <Label styleClass="secondary-text" text="Change your account details"/>
+
+    <VBox maxWidth="520" spacing="12" styleClass="cart-item" style="-fx-padding: 20;">
+        <Label styleClass="section-title" text="Account"/>
+
+        <VBox spacing="4">
+            <Label styleClass="field-caption" text="Email"/>
+            <Label fx:id="emailLabel" styleClass="product-name" text="-"/>
+        </VBox>
+
+        <VBox spacing="4">
+            <Label styleClass="field-caption" text="Name"/>
+            <TextField fx:id="nameField" onAction="#saveName" promptText="Your name" styleClass="search-field"/>
+        </VBox>
+
+        <Button fx:id="saveButton" onAction="#saveName" maxWidth="Infinity" styleClass="order-button" text="Save"/>
+        <Label fx:id="messageLabel" styleClass="secondary-text" wrapText="true"/>
+    </VBox>
+</VBox>

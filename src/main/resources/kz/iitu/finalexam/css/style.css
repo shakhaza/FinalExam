@@ -155,7 +155,9 @@
     -fx-background-radius: 20;
     -fx-padding: 6 14 6 14;
     -fx-text-fill: #465343;
+    -fx-cursor: hand;
 }
+.user-chip:hover { -fx-background-color: #C9DDB8; }
 
 
 

@@ -31,21 +31,21 @@ public class InfoService {
     }
 
     public String getReadyText() {
-        return "Your drink is ready, see it in History.";
+        return "Your drink is ready to pick up.";
     }
 
     public ArrayList<FaqItem> getFaq() {
         ArrayList<FaqItem> faq = new ArrayList<>();
         faq.add(new FaqItem("Where can I see my orders?",
-                "Active orders are in Ordery, finished ones in History."));
+                "All your orders are in History."));
         faq.add(new FaqItem("How long does preparation take?",
-                "About 5 seconds in this demo."));
+                "About 5 seconds in this demo. Open History to see the status."));
         faq.add(new FaqItem("Can I cancel an order?",
                 "Not yet, this feature is coming soon."));
         faq.add(new FaqItem("What if a drink is sold out?",
                 "Sold out drinks are marked and cannot be added to the cart."));
         faq.add(new FaqItem("How do I see my account details?",
-                "Open Profile in the menu."));
+                "Click your name at the top right."));
         return faq;
     }
 

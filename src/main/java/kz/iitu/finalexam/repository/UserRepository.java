@@ -111,7 +111,7 @@ public class UserRepository {
         }
     }
 
-    // Меняет имя в обеих таблицах (users и profiles) одной транзакцией: либо обе, либо ни одной
+
     public void updateName(String userId, String name) throws SQLException, IOException {
         try (Connection connection = DataBaseConnection.getConnection()) {
             connection.setAutoCommit(false);
@@ -119,7 +119,6 @@ public class UserRepository {
                 int updated = updateNameInTable(connection, "UPDATE users SET full_name = ? WHERE supabase_id = ?", userId, name);
                 if (updated == 0)
                     throw new SQLException("User not found");
-                // строки в profiles может не быть (старые аккаунты), это не ошибка
                 updateNameInTable(connection, "UPDATE profiles SET full_name = ? WHERE supabase_id = ?", userId, name);
                 connection.commit();
             } catch (SQLException e) {
@@ -129,7 +128,7 @@ public class UserRepository {
         }
     }
 
-    // Возвращает, сколько строк изменилось
+
     private int updateNameInTable(Connection connection, String sql, String userId, String name) throws SQLException {
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, name);
@@ -138,7 +137,7 @@ public class UserRepository {
         }
     }
 
-    // Check if user already exists
+
     private boolean userExists(Connection connection, UserSession user) throws SQLException {
         String sql = "SELECT id FROM users " + "WHERE LOWER(email) = LOWER(?) OR supabase_id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -150,7 +149,7 @@ public class UserRepository {
         }
     }
 
-    // Save trusted device
+
     public void saveDevice(UUID userId, byte[] tokenHash) throws SQLException, IOException {
         String sql = "INSERT INTO coffee_trusted_devices " + "(supabase_id, token_hash, expires_at) " + "VALUES (?, ?, NOW() + INTERVAL '30 days')";
         try (Connection connection = DataBaseConnection.getConnection();
@@ -162,7 +161,7 @@ public class UserRepository {
         }
     }
 
-    // Check trusted device
+
     public boolean checkDevice(Connection connection, UUID userId, byte[] tokenHash) throws SQLException {
         String sql = "SELECT 1 FROM coffee_trusted_devices " + "WHERE supabase_id = ? AND token_hash = ? " + "AND expires_at > NOW()";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -175,7 +174,7 @@ public class UserRepository {
     }
 
 
-    // Find old profile
+
     private String findProfileName(Connection connection, UserSession user) throws SQLException {
         String sql = "SELECT full_name FROM profiles " + "WHERE supabase_id = ? AND LOWER(email) = LOWER(?)";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -194,4 +193,28 @@ public class UserRepository {
             throw new SQLException("Profile not found", "P0002");
         }
     }
+
+    public void resetPassword(UserSession user, String hash) throws SQLException, IOException {
+        String update = "UPDATE users SET password = ? WHERE supabase_id = ? AND LOWER(email) = LOWER(?)";
+        String revoke = "DELETE FROM coffee_trusted_devices WHERE supabase_id = ?";
+        UUID id = UUID.fromString(user.getUserId());
+        try (Connection connection = DataBaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement password = connection.prepareStatement(update);
+                 PreparedStatement devices = connection.prepareStatement(revoke)) {
+                password.setString(1, hash);
+                password.setObject(2, id);
+                password.setString(3, user.getEmail());
+                if (password.executeUpdate() != 1)
+                    throw new SQLException("No unique linked account");
+                devices.setObject(1, id);
+                devices.executeUpdate();
+                connection.commit();
+            } catch (SQLException ex) {
+                connection.rollback();
+                throw ex;
+            }
+        }
+    }
+
 }

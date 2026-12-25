@@ -11,7 +11,6 @@ import kz.iitu.finalexam.authentication.UserSession;
 import java.io.IOException;
 import java.sql.SQLException;
 
-// Экран Settings (Settings.fxml): пользователь может поменять своё имя.
 public class SettingsController {
 
     @FXML

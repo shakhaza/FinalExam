@@ -42,7 +42,6 @@ public class RegisterController {
         auth = new AuthService();
     }
 
-    // Registration
     @FXML
     private void onSubmit() {
         String fullName = fullNameField.getText().trim();
@@ -50,13 +49,12 @@ public class RegisterController {
         String password = passwordField.getText();
         String repeatPassword = repeatField.getText();
 
-        // Check empty fields
+
         if (fullName.isEmpty() || email.isEmpty() || password.isEmpty() || repeatPassword.isEmpty()) {
             showError("Please fill in all fields!");
             return;
         }
 
-        // Check passwords
         if (!password.equals(repeatPassword)) {
             showError("Passwords do not match!");
             return;
@@ -87,7 +85,6 @@ public class RegisterController {
         }
     }
 
-    // Back to login
     @FXML
     private void onBack() {
         try {

@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-// Экран History (History.fxml): берёт все заказы вошедшего пользователя и рисует их карточками.
 public class HistoryController {
 
     @FXML
@@ -89,7 +88,7 @@ public class HistoryController {
         return header;
     }
 
-    // По одной строке на позицию: "2 x Milk Coffee (M)   6560 ₸"
+
     private void addItemLines(VBox card, ArrayList<OrderItem> items) {
         for (int i = 0; i < items.size(); i++) {
             OrderItem item = items.get(i);

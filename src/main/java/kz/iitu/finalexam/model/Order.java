@@ -6,19 +6,18 @@ import kz.iitu.finalexam.model.order.ReadyState;
 
 import java.util.ArrayList;
 
-// Заказ пользователя: номер, статус, сумма, время создания и список позиций.
-// Статус хранится объектом OrderState (паттерн State), а не строкой.
+
 public class Order {
     private int id;
-    private String userId;   // id пользователя из Supabase (UUID строкой)
+    private String userId;   // id пользователя из Supabase
     private String number;
     private OrderState state;
     private int total;
     private String createdAt;
-    private long createdMillis;   // то же время в миллисекундах, чтобы посчитать, готов ли заказ
+    private long createdMillis;
     private ArrayList<OrderItem> items = new ArrayList<>();
 
-    // Новый заказ, который ещё не сохранён в базе
+
     public Order(String userId, String number) {
         this.userId = userId;
         this.number = number;
@@ -44,7 +43,6 @@ public class Order {
         items.add(item);
     }
 
-    // Считает сумму заказа по всем позициям и запоминает её
     public int calculateTotal() {
         int sum = 0;
         for (int i = 0; i < items.size(); i++)
@@ -54,12 +52,10 @@ public class Order {
         return total;
     }
 
-    // Активный заказ — тот, который ещё готовится
     public boolean isActive() {
         return state.isActive();
     }
 
-    // Прошло ли с момента заказа столько секунд, сколько нужно на приготовление
     public boolean isPreparationFinished(int seconds) {
         long passed = System.currentTimeMillis() - createdMillis;
         return passed >= seconds * 1000L;

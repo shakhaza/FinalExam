@@ -538,3 +538,20 @@
     -fx-max-width: 24;
     -fx-alignment: center;
 }
+
+.user-chip .photo-initial {
+    -fx-min-width: 30; -fx-max-width: 30;
+    -fx-min-height: 30; -fx-max-height: 30;
+    -fx-alignment: center; -fx-background-radius: 15;
+    -fx-background-color: #244c41; -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.photo-button, .photo-remove {
+    -fx-padding: 7 13; -fx-background-radius: 14;
+    -fx-cursor: hand; -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+.photo-button { -fx-background-color: #244c41; -fx-text-fill: white; }
+.photo-button:hover { -fx-background-color: #35695a; }
+.photo-remove { -fx-background-color: transparent; -fx-text-fill: #984126; }
+.photo-remove:hover { -fx-background-color: #ffe8dc; }

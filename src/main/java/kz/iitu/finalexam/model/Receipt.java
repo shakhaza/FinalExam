@@ -2,8 +2,7 @@ package kz.iitu.finalexam.model;
 
 import java.util.ArrayList;
 
-// Чек заказа: собирается из готового заказа и имени клиента.
-// Здесь только данные и текст, ничего про экран: как показывать чек, решает интерфейс.
+
 public class Receipt {
     private Order order;
     private String customerName;
@@ -33,7 +32,7 @@ public class Receipt {
         return order.getTotal();
     }
 
-    // Строка для одной позиции, например "2 x Milk Coffee (L)  6560 KZT"
+
     public String getItemLine(OrderItem item) {
         String line = item.getQuantity() + " x " + item.getName();
         if (item.getSize() != null)
@@ -42,7 +41,7 @@ public class Receipt {
         return line + "  " + item.getTotal() + " KZT";
     }
 
-    // Весь чек одним текстом (пригодится для проверки и для печати)
+
     public String getText() {
         ArrayList<OrderItem> items = order.getItems();
         String text = "Coffee House\n";

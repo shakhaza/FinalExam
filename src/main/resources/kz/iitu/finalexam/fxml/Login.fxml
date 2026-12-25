@@ -169,6 +169,8 @@
                 </VBox>
 
 
+                <Button text="Forgot password?" onAction="#onForgot" styleClass="forgot-button"/>
+
                 <!-- Error message -->
 
                 <Label fx:id="errorLabel"

@@ -93,7 +93,7 @@
 
             <Button fx:id="userNameButton"
                     onAction="#showProfile"
-                    maxWidth="160"
+                    minWidth="68" maxWidth="200" graphicTextGap="8"
                     styleClass="user-chip"
                     text="Guest"/>
 

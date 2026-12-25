@@ -9,8 +9,7 @@ import kz.iitu.finalexam.model.Receipt;
 
 import java.util.ArrayList;
 
-// Чек в правой панели главного экрана (Receipt.fxml): показывается вместо корзины после ORDERING.
-// Данные берёт из Receipt, кнопка New order просит главный экран вернуть корзину.
+
 public class ReceiptController {
 
     @FXML
@@ -18,7 +17,6 @@ public class ReceiptController {
 
     private DashboardController dashboard;
 
-    // Заполняет чек; dashboard нужен, чтобы кнопка New order могла вернуть корзину
     public void showReceipt(Receipt receipt, DashboardController dashboard) {
         this.dashboard = dashboard;
 

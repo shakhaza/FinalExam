@@ -20,7 +20,7 @@ public class SupabaseAuth {
         gson = new Gson();
     }
 
-    // Login
+
     public UserSession login(String email, String password) throws IOException, InterruptedException {
         JsonObject body = new JsonObject();
         body.addProperty("email", email);
@@ -57,7 +57,7 @@ public class SupabaseAuth {
     }
 
 
-    // Send login verification code
+
     public void sendLoginOtp(String email) throws IOException, InterruptedException {
         sendCode(email, false);
     }
@@ -83,10 +83,18 @@ public class SupabaseAuth {
 
     // Verify login code
     public UserSession verifyLoginOtp(String email, String code) throws IOException, InterruptedException {
+        return verifyCode(email, code, "email");
+    }
+
+    public UserSession verifyRecovery(String email, String code) throws IOException, InterruptedException {
+        return verifyCode(email, code, "recovery");
+    }
+
+    private UserSession verifyCode(String email, String code, String type) throws IOException, InterruptedException {
         JsonObject body = new JsonObject();
         body.addProperty("email", email);
         body.addProperty("token", code);
-        body.addProperty("type", "email");
+        body.addProperty("type", type);
 
         String json = gson.toJson(body);
         HttpRequest request = HttpRequest.newBuilder().uri(URI.create(Supabase_URL + "/auth/v1/verify")).header("apikey", Supabase_Key).header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(json)).build();
@@ -96,5 +104,19 @@ public class SupabaseAuth {
             throw new IOException("Verification failed: HTTP " + response.statusCode());
 
         return readSession(response.body());
+    }
+
+    public void sendRecovery(String email) throws IOException, InterruptedException {
+        JsonObject body = new JsonObject();
+        body.addProperty("email", email);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(Supabase_URL + "/auth/v1/recover"))
+                .timeout(java.time.Duration.ofSeconds(15))
+                .header("apikey", Supabase_Key)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(gson.toJson(body))).build();
+        int status = client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+        if (status < 200 || status >= 300)
+            throw new IOException("Recovery request failed");
     }
 }

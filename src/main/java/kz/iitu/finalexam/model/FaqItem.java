@@ -1,6 +1,6 @@
 package kz.iitu.finalexam.model;
 
-// Один вопрос из раздела FAQ и ответ на него.
+
 public class FaqItem {
     private String question;
     private String answer;

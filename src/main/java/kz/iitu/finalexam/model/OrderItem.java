@@ -1,7 +1,5 @@
 package kz.iitu.finalexam.model;
 
-// Одна позиция заказа: какой товар, какого размера, сколько штук и по какой цене.
-// Цена в тенге целым числом.
 public class OrderItem {
     private String name;
     private String size;

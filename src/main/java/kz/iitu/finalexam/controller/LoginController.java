@@ -108,4 +108,18 @@ public class LoginController {
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);
     }
+
+    @FXML
+    private void onForgot() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/ForgotPassword.fxml"));
+            Parent root = loader.load();
+            ForgotPasswordController controller = loader.getController();
+            controller.setEmail(emailField.getText().trim());
+            submitButton.getScene().setRoot(root);
+        } catch (IOException ex) {
+            showError("Could not open password recovery.");
+        }
+    }
+
 }

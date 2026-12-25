@@ -11,7 +11,6 @@ import java.sql.SQLException;
 import java.util.Locale;
 
 public class AuthService {
-
     private UserRepository users;
     private PasswordService passwords;
     private SupabaseAuth otp;
@@ -22,12 +21,52 @@ public class AuthService {
         otp = new SupabaseAuth();
     }
 
-    // Registration
+    public static boolean isValidEmail(String email) {
+
+        if (email == null || email.isBlank())
+            return false;
+
+        if (email.length() > 150)
+            return false;
+
+        if (email.contains(" ") || email.contains(".."))
+            return false;
+
+        int at = email.indexOf('@');
+
+        if (at <= 0)
+            return false;
+
+        if (at != email.lastIndexOf('@'))
+            return false;
+
+        String name = email.substring(0, at);
+        String domain = email.substring(at + 1);
+
+        if (name.startsWith(".") || name.endsWith("."))
+            return false;
+
+        if (!domain.contains("."))
+            return false;
+
+        if (domain.startsWith(".") || domain.endsWith("."))
+            return false;
+
+        if (!domain.matches("[a-zA-Z0-9.-]+"))
+            return false;
+
+        return true;
+    }
+
+
     public Challenge register(String name, String email, String password) throws SQLException, IOException, InterruptedException {
         email = email.trim().toLowerCase(Locale.ROOT);
 
         if (name.isBlank() || email.isBlank() || password.isEmpty())
             throw new IllegalArgumentException("Fill in all fields!");
+
+        if (!isValidEmail(email))
+            throw new IllegalArgumentException("Enter a valid email address.");
 
         if (password.length() < 8)
             throw new IllegalArgumentException("Password must contain at least 8 characters!");
@@ -45,7 +84,8 @@ public class AuthService {
         return new Challenge(email, name.trim(), hash, null);
     }
 
-    // Login
+
+
     public LoginAttempt login(String email, String password) throws SQLException, IOException, InterruptedException {
         email = email.trim().toLowerCase(Locale.ROOT);
         if (email.isEmpty() || password.isEmpty())
@@ -177,4 +217,57 @@ public class AuthService {
             return null;
         }
     }
+
+    public void resend(Challenge challenge) throws IOException, InterruptedException {
+        if (challenge.confirmed != null)
+            throw new IllegalStateException("Already verified. Retry without a new code.");
+        if (challenge.expectedId == null)
+            otp.sendRegistrationOtp(challenge.email);
+        else
+            otp.sendLoginOtp(challenge.email);
+    }
+
+    private UserSession recoveryUser;
+    private long verifiedAt;
+
+    public void requestReset(String email) throws IOException, InterruptedException, SQLException {
+        recoveryUser = null;
+        email = email.trim().toLowerCase(Locale.ROOT);
+        if (!isValidEmail(email))
+            throw new IllegalArgumentException("Enter a valid email address.");
+
+        Account account = users.account(email);
+        if (account == null)
+            throw new IllegalArgumentException("Email not found");
+
+        if (account.getId() == null || account.getId().isBlank())
+            throw new IllegalArgumentException("This account is not linked. Sign in first.");
+
+        otp.sendRecovery(email);
+    }
+
+    public void verifyReset(String email, String code) throws IOException, InterruptedException {
+        recoveryUser = null;
+        UserSession verified = otp.verifyRecovery(email, code);
+        if (!email.equalsIgnoreCase(verified.getEmail()) || verified.getUserId() == null)
+            throw new IOException("Account mismatch");
+        recoveryUser = verified;
+        verifiedAt = System.nanoTime();
+    }
+
+    public void resetPassword(String password, String repeat) throws IOException, SQLException {
+        if (recoveryUser == null || System.nanoTime() - verifiedAt >= 300_000_000_000L) {
+            recoveryUser = null;
+            throw new IllegalStateException("Start again and request a new code.");
+        }
+        if (!password.equals(repeat))
+            throw new IllegalArgumentException("Passwords do not match.");
+        if (password.length() < 8 || password.isBlank())
+            throw new IllegalArgumentException("Use at least 8 characters.");
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72)
+            throw new IllegalArgumentException("Password is too long.");
+        users.resetPassword(recoveryUser, passwords.hashPassword(password));
+        recoveryUser = null;
+    }
+
 }

@@ -96,7 +96,7 @@
                     <Label text="Enter your code"
                            styleClass="heading"/>
 
-                    <Label text="We sent a verification code to"
+                    <Label fx:id="hint" wrapText="true" textAlignment="CENTER" text="We sent a verification code to"
                            styleClass="hint"/>
 
                     <Label fx:id="emailLabel"
@@ -108,19 +108,15 @@
 
                 </VBox>
 
-                <TextField fx:id="codeField"
-                           promptText="Enter your code"
-                           accessibleText="Verification code"
-                           alignment="CENTER"
-                           prefHeight="52"
-                           maxWidth="Infinity"
-                           styleClass="otp-field"/>
-
-                <Label fx:id="clock"
-                       text="Time elapsed  00:00"
-                       maxWidth="Infinity"
-                       alignment="CENTER"
-                       styleClass="hint"/>
+                <StackPane>
+                    <HBox fx:id="digits" alignment="CENTER" spacing="6" mouseTransparent="true"/>
+                    <TextField fx:id="codeField" accessibleText="Verification code" opacity="0" prefHeight="52"
+                               onMouseClicked="#focusCode"/>
+                </StackPane>
+                <HBox spacing="12" alignment="CENTER">
+                    <Label fx:id="clock" text="Resend in 01:00" styleClass="hint"/>
+                    <Button fx:id="resend" text="Resend code" onAction="#onResend" styleClass="forgot-button"/>
+                </HBox>
 
                 <CheckBox fx:id="rememberDevice"
                           text="Remember this device for 30 days"/>

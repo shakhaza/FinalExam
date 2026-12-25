@@ -253,23 +253,6 @@
 }
 
 
-/* Password */
-
-#passwordField,
-#visiblePasswordField {
-    -fx-padding: 0px 70px 0px 18px;
-}
-
-.eye-button {
-    -fx-background-color: transparent;
-    -fx-text-fill: #104E40;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-padding: 10px 16px;
-    -fx-cursor: hand;
-}
-
-
 /* Forgot Password */
 
 .forgot-button {

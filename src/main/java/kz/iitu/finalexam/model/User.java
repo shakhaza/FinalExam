@@ -13,7 +13,7 @@ public class User {
         this.password = password;
     }
 
-    // For a new users;
+
     public User(String fullName, String email, String password) {
         this.fullName = fullName;
         this.email = email;

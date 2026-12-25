@@ -1,6 +1,14 @@
 package kz.iitu.finalexam.controller;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.ImagePattern;
+import javafx.scene.shape.Circle;
+import javafx.stage.FileChooser;
+import java.io.File;
+import kz.iitu.finalexam.Service.AvatarService;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
@@ -13,8 +21,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-// Экран Profile: аватар с буквой имени, имя, email и число активных и завершённых заказов.
-// Если пользователь не вошёл, показываем только карточку с просьбой войти.
+
 public class ProfileController {
 
     @FXML
@@ -40,7 +47,17 @@ public class ProfileController {
 
     private OrdersService ordersService = new OrdersService(new OrderRepository());
 
-    public void showProfile(UserSession user) {
+    @FXML private Circle avatarCircle;
+    @FXML private Button changePhoto;
+    @FXML private Button removePhoto;
+    @FXML private Label photoHint;
+
+    private AvatarService avatars = new AvatarService();
+    private DashboardController dashboard;
+    private String userId;
+
+    public void showProfile(UserSession user, DashboardController dashboard) {
+        this.dashboard = dashboard;
         if (user == null) {
             showGuest();
             return;
@@ -54,10 +71,53 @@ public class ProfileController {
         nameLabel.setText(name);
         emailLabel.setText(user.getEmail());
         avatarLabel.setText(getInitial(name));
-        showOrderCounts(user.getUserId());
+        userId = user.getUserId();
+        changePhoto.setDisable(userId == null);
+        displayPhoto(avatars.load(userId));
+        showOrderCounts(userId);
     }
 
-    // Прячем блок профиля и показываем карточку "Please log in..."
+    private void displayPhoto(Image photo) {
+        if (photo == null)
+            avatarCircle.setFill(Color.web("#e9804f"));
+        else
+            avatarCircle.setFill(new ImagePattern(photo));
+
+        avatarLabel.setVisible(photo == null);
+        removePhoto.setVisible(photo != null);
+        removePhoto.setManaged(photo != null);
+        changePhoto.setText(photo == null ? "Add photo" : "Change photo");
+        photoHint.setText("JPG or PNG · Up to 5 MB · This device only");
+        dashboard.updateAvatar(photo);
+    }
+
+    @FXML
+    private void choosePhoto() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Choose profile photo");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                "JPG and PNG", "*.jpg", "*.jpeg", "*.png", "*.JPG", "*.JPEG", "*.PNG"));
+        File selected = chooser.showOpenDialog(changePhoto.getScene().getWindow());
+        if (selected == null)
+            return;
+        try {
+            displayPhoto(avatars.save(userId, selected.toPath()));
+        } catch (IOException | IllegalArgumentException ex) {
+            photoHint.setText("Could not save photo. Try a JPG or PNG up to 5 MB.");
+        }
+    }
+
+    @FXML
+    private void removePhoto() {
+        try {
+            avatars.remove(userId);
+            displayPhoto(null);
+        } catch (IOException | IllegalArgumentException ex) {
+            photoHint.setText("Could not remove photo.");
+        }
+    }
+
+
     private void showGuest() {
         profileBox.setVisible(false);
         profileBox.setManaged(false);
@@ -65,7 +125,7 @@ public class ProfileController {
         guestBox.setManaged(true);
     }
 
-    // Числа для плиток берём из базы; если база недоступна, оставляем "-" без окна с ошибкой
+
     private void showOrderCounts(String userId) {
         try {
             ArrayList<Order> orders = ordersService.getHistory(userId);
@@ -79,7 +139,6 @@ public class ProfileController {
             activeCountLabel.setText(String.valueOf(active));
             finishedCountLabel.setText(String.valueOf(finished));
         } catch (SQLException | IOException | IllegalArgumentException e) {
-            // IllegalArgumentException — если id пользователя не похож на UUID
             activeCountLabel.setText("-");
             finishedCountLabel.setText("-");
         }

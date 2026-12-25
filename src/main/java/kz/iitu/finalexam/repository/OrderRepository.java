@@ -14,20 +14,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.UUID;
 
-// Хранилище заказов (паттерн Repository): весь SQL для таблиц orders и order_items.
 public class OrderRepository {
-    // База далеко, и подключение к ней долгое. Поэтому подключаемся один раз и используем
-    // это соединение для всех запросов. Поле static: оно общее для всех экранов.
     private static Connection connection;
 
-    // Возвращает открытое соединение; если его нет или связь оборвалась, подключается заново
     private Connection getConnection() throws SQLException, IOException {
         if (connection == null || !connection.isValid(3))
             connection = DataBaseConnection.getConnection();
         return connection;
     }
 
-    // Сохраняет заказ вместе с позициями в одной транзакции: либо всё, либо ничего
     public void save(Order order) throws SQLException, IOException {
         Connection connection = getConnection();
         connection.setAutoCommit(false);
@@ -40,17 +35,14 @@ public class OrderRepository {
             connection.rollback();
             throw e;
         } finally {
-            // соединение общее, поэтому возвращаем обычный режим
             connection.setAutoCommit(true);
         }
     }
 
-    // Все заказы пользователя, новые сверху. userId — UUID строкой, в базе колонка типа uuid
-    public ArrayList<Order> findByUserId(String userId) throws SQLException, IOException {
-        String sql = "SELECT id, user_id, number, status, total, created_at FROM orders "
-                + "WHERE user_id = ? ORDER BY created_at DESC, id DESC";
-        ArrayList<Order> orders = new ArrayList<>();
 
+    public ArrayList<Order> findByUserId(String userId) throws SQLException, IOException {
+        String sql = "SELECT id, user_id, number, status, total, created_at FROM orders " + "WHERE user_id = ? ORDER BY created_at DESC, id DESC";
+        ArrayList<Order> orders = new ArrayList<>();
         Connection connection = getConnection();
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -66,7 +58,6 @@ public class OrderRepository {
         return orders;
     }
 
-    // Записывает новый статус заказа (его вызывает OrdersService, когда заказ готов)
     public void updateStatus(int orderId, String status) throws SQLException, IOException {
         String sql = "UPDATE orders SET status = ? WHERE id = ?";
 
@@ -78,14 +69,12 @@ public class OrderRepository {
         }
     }
 
-    // Вставляет строку в orders и возвращает id, который выдала база
+
     private int insertOrder(Connection connection, Order order) throws SQLException {
-        String sql = "INSERT INTO orders (user_id, number, status, total, created_at) "
-                + "VALUES (?, ?, ?, ?, ?) RETURNING id";
+        String sql = "INSERT INTO orders (user_id, number, status, total, created_at) " + "VALUES (?, ?, ?, ?, ?) RETURNING id";
         Timestamp now = new Timestamp(System.currentTimeMillis());
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            // колонка user_id типа uuid: передаём объект UUID, а не строку
             ps.setObject(1, UUID.fromString(order.getUserId()));
             ps.setString(2, order.getNumber());
             ps.setString(3, order.getStatus());
@@ -100,10 +89,9 @@ public class OrderRepository {
         }
     }
 
-    // Вставляет все позиции заказа одним пакетом (batch)
+
     private void insertItems(Connection connection, int orderId, ArrayList<OrderItem> items) throws SQLException {
         String sql = "INSERT INTO order_items (order_id, name, size, quantity, unit_price) VALUES (?, ?, ?, ?, ?)";
-
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             for (int i = 0; i < items.size(); i++) {
                 OrderItem item = items.get(i);
@@ -118,10 +106,8 @@ public class OrderRepository {
         }
     }
 
-    // Читает позиции всех заказов пользователя одним запросом и раскладывает их по заказам.
-    // Отдельный запрос на каждый заказ был бы медленным: чем больше заказов, тем дольше ждать.
+
     private void loadItems(Connection connection, String userId, ArrayList<Order> orders) throws SQLException {
-        // Ключ — id заказа, чтобы быстро найти, к какому заказу относится позиция
         HashMap<Integer, Order> ordersById = new HashMap<>();
         for (int i = 0; i < orders.size(); i++)
             ordersById.put(orders.get(i).getId(), orders.get(i));
@@ -136,12 +122,7 @@ public class OrderRepository {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    OrderItem item = new OrderItem(
-                            rs.getString("name"),
-                            rs.getString("size"),
-                            rs.getInt("quantity"),
-                            rs.getInt("unit_price")
-                    );
+                    OrderItem item = new OrderItem(rs.getString("name"), rs.getString("size"), rs.getInt("quantity"), rs.getInt("unit_price"));
                     Order order = ordersById.get(rs.getInt("order_id"));
                     if (order != null)
                         order.addItem(item);
@@ -150,25 +131,17 @@ public class OrderRepository {
         }
     }
 
-    // Создаёт объект Order из текущей строки результата
+
     private Order readOrder(ResultSet rs) throws SQLException {
         Timestamp createdAt = rs.getTimestamp("created_at");
         long createdMillis = 0;
         if (createdAt != null)
             createdMillis = createdAt.getTime();
 
-        return new Order(
-                rs.getInt("id"),
-                rs.getString("user_id"),
-                rs.getString("number"),
-                rs.getString("status"),
-                rs.getInt("total"),
-                formatTime(createdAt),
-                createdMillis
-        );
+        return new Order(rs.getInt("id"), rs.getString("user_id"), rs.getString("number"), rs.getString("status"), rs.getInt("total"), formatTime(createdAt), createdMillis);
     }
 
-    // Время в виде "2026-12-12 16:45" (без секунд)
+
     private String formatTime(Timestamp time) {
         if (time == null)
             return "";

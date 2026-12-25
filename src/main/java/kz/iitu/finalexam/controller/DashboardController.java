@@ -10,6 +10,9 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
+import javafx.scene.paint.ImagePattern;
+import javafx.scene.shape.Circle;
+import kz.iitu.finalexam.Service.AvatarService;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.shape.Rectangle;
@@ -151,6 +154,19 @@ public class DashboardController {
             name = userSession.getEmail();
 
         userNameButton.setText(name);
+        updateAvatar(new AvatarService().load(userSession.getUserId()));
+    }
+
+    public void updateAvatar(Image photo) {
+        if (photo == null) {
+            String name = userNameButton.getText();
+            String initial = name.isBlank() ? "?" : name.trim().substring(0, 1).toUpperCase();
+            Label badge = new Label(initial);
+            badge.getStyleClass().add("photo-initial");
+            userNameButton.setGraphic(badge);
+        } else {
+            userNameButton.setGraphic(new Circle(15, new ImagePattern(photo)));
+        }
     }
 
     // Новое имя из Settings: UserSession менять нельзя, поэтому создаём новую с этим именем
@@ -660,7 +676,7 @@ public class DashboardController {
             Node view = loader.load();
             Object controller = loader.getController();
             if (controller instanceof ProfileController) {
-                ((ProfileController) controller).showProfile(userSession);
+                ((ProfileController) controller).showProfile(userSession, this);
             } else if (controller instanceof HistoryController) {
                 ((HistoryController) controller).showHistory(userSession);
             } else if (controller instanceof SettingsController) {

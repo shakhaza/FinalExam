@@ -15,8 +15,7 @@ import kz.iitu.finalexam.model.FaqItem;
 
 import java.util.ArrayList;
 
-// Экран Info / FAQ: берёт тексты из InfoService и собирает карточки
-// (шаги заказа, статусы, раскрывающиеся вопросы, контакты).
+
 public class InfoController {
 
     @FXML
@@ -62,7 +61,7 @@ public class InfoController {
         addressLabel.setText(textOrDash(infoService.getAddress()));
     }
 
-    // Карточка шага: зелёный кружок с номером и короткий текст под ним
+
     private VBox createStepCard(int number, String text) {
         Label numberLabel = new Label(String.valueOf(number));
         numberLabel.getStyleClass().add("info-step-number");
@@ -80,7 +79,7 @@ public class InfoController {
         return card;
     }
 
-    // Карточка FAQ: по клику на вопрос ответ показывается или прячется
+
     private VBox createFaqCard(FaqItem item) {
         Label questionLabel = new Label(item.getQuestion());
         questionLabel.getStyleClass().add("product-name");
@@ -108,22 +107,23 @@ public class InfoController {
         card.getChildren().addAll(header, answerLabel);
 
         card.setOnMouseClicked(new EventHandler<MouseEvent>() {
+
             @Override
             public void handle(MouseEvent event) {
                 boolean open = !answerLabel.isVisible();
                 answerLabel.setVisible(open);
                 answerLabel.setManaged(open);
-                if (open) {
+                if (open)
                     arrowLabel.setText("-");
-                } else {
+                else
                     arrowLabel.setText("+");
-                }
+
             }
         });
         return card;
     }
 
-    // Если контакт не заполнен, показываем прочерк
+
     private String textOrDash(String text) {
         if (text == null || text.trim().isEmpty()) {
             return "-";

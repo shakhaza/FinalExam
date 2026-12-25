@@ -3,11 +3,7 @@
     -fx-padding: 16 25;
 }
 
-.logo {
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #31663B;
-}
+
 
 .text-field {
     -fx-background-color: #F5EDDD;
@@ -15,10 +11,7 @@
     -fx-padding: 8 12;
 }
 
-.sidebar {
-    -fx-background-color: #F2E4CE;
-    -fx-padding: 25 12;
-}
+
 
 .menu-content {
     -fx-background-color: #DDC9A7;
@@ -137,11 +130,7 @@
     -fx-padding: 18 30 18 30;
     -fx-background-color: #478F4F;
 }
-.logo {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #31663B;
-}
+
 .search-field {
     -fx-background-color: #F5E7CC;
     -fx-background-radius: 10;
@@ -164,10 +153,7 @@
 
 
 
-.sidebar {
-    -fx-padding: 25 15 25 15;
-    -fx-background-color: #F2E4CE;
-}
+
 .menu-button {
     -fx-background-color: transparent;
     -fx-text-fill: #233528;
@@ -336,25 +322,11 @@
 
 
 
-.logo-container {
-    -fx-alignment: center;
-    -fx-cursor: hand;
-}
 
-.logo-part {
-    -fx-font-size: 20px;
-    -fx-font-weight: bold;
-}
 
-.logo-menu-button {
-    -fx-background-color: #234A2B;
-    -fx-text-fill: #FFF9ED;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-background-radius: 20px;
-    -fx-padding: 8px 22px;
-    -fx-cursor: hand;
-}
+
+
+
 
 
 
@@ -376,7 +348,7 @@
     -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
-.logo-part, .basket-text, .icon-label { -fx-text-fill: #101C12; }
+.basket-text, .icon-label { -fx-text-fill: #101C12; }
 .menu-button-active:hover { -fx-background-color: #315F39; }
 
 
@@ -510,4 +482,59 @@
     -fx-background-radius: 10;
     -fx-padding: 8 12;
     -fx-font-size: 13px;
+}
+
+
+.coffee-rail {
+    -fx-background-color: #F4E6CE;
+    -fx-padding: 16 9 16 10;
+}
+.coffee-rail .rail-brand, .coffee-rail .rail-item {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 14;
+    -fx-alignment: center-left;
+    -fx-text-fill: #214D37;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.coffee-rail .rail-brand {
+    -fx-font-size: 19px;
+    -fx-padding: 0;
+    -fx-graphic-text-gap: 12;
+    -fx-min-height: 56;
+}
+.coffee-rail .rail-item {
+    -fx-font-size: 15px;
+    -fx-padding: 0 0 0 16;
+    -fx-graphic-text-gap: 18;
+    -fx-min-height: 48;
+    -fx-pref-height: 48;
+}
+.coffee-rail .rail-item:hover { -fx-background-color: #D4E3C7; }
+.coffee-rail .rail-brand:hover { -fx-opacity: 0.86; }
+.coffee-rail .rail-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #264B38;
+    -fx-stroke-width: 1.9;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+.coffee-rail .rail-item.menu-button-active {
+    -fx-background-color: #305F3E;
+    -fx-text-fill: white;
+}
+.coffee-rail .menu-button-active .rail-icon { -fx-stroke: white; }
+
+
+.coffee-rail .rail-item {
+    -fx-alignment: center-left;
+    -fx-padding: 0 16 0 16;
+}
+
+.coffee-rail .rail-item > StackPane {
+    -fx-min-width: 24;
+    -fx-pref-width: 24;
+    -fx-max-width: 24;
+    -fx-alignment: center;
 }

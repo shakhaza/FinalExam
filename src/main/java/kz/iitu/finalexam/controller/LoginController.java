@@ -9,7 +9,6 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
 import kz.iitu.finalexam.authentication.AuthService;
-import kz.iitu.finalexam.authentication.TrustedDevice;
 import kz.iitu.finalexam.authentication.UserSession;
 
 import java.io.IOException;
@@ -38,7 +37,7 @@ public class LoginController {
     // Login
     @FXML
     public void onSubmit() {
-
+        long start = System.currentTimeMillis();
         String email = emailField.getText().trim();
         String password = passwordField.getText();
 
@@ -48,21 +47,19 @@ public class LoginController {
         }
 
         try {
-
             AuthService.LoginAttempt attempt = auth.login(email, password);
             if (attempt == null) {
                 showError("Incorrect email or password!");
                 return;
             }
 
-            TrustedDevice device = new TrustedDevice();
-            UserSession session = attempt.trustedSession(device);
-
+            UserSession session = attempt.trustedSession();
             if (session != null) {
                 openDashboard(session);
+                long end = System.currentTimeMillis();
+                System.out.println("Total: " + (end - start) + " ms");
             } else {
                 AuthService.Challenge challenge = auth.beginLogin(attempt);
-
                 openVerifyEmail(challenge);
             }
 
@@ -76,48 +73,37 @@ public class LoginController {
             showError("Check your email, password or connection!");
 
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
             showError("Request interrupted!");
         }
     }
 
-    // Open registration page
+
     @FXML
     public void onRegister() throws IOException {
-
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/Register.fxml"));
-
         Parent root = loader.load();
         submitButton.getScene().setRoot(root);
     }
 
-    // Open verification page
-    private void openVerifyEmail(AuthService.Challenge challenge)
-            throws IOException {
 
+    private void openVerifyEmail(AuthService.Challenge challenge) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/VerifyEmail.fxml"));
         Parent root = loader.load();
 
         VerifyEmailController controller = loader.getController();
-
         controller.setChallenge(challenge);
-
         submitButton.getScene().setRoot(root);
     }
 
-    // Open dashboard
+
     private void openDashboard(UserSession session) {
-
-        String error = DashboardAccess.open(submitButton.getScene(), session);
-
-        if (error != null) {
+        String error = DashboardAccess.showDashboard(submitButton.getScene(), session);
+        if (error != null)
             showError(error);
-        }
     }
 
-    // Show error
-    private void showError(String message) {
 
+    private void showError(String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);

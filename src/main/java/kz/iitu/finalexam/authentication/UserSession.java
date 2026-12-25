@@ -1,7 +1,6 @@
 package kz.iitu.finalexam.authentication;
 
 public class UserSession {
-
     private String userId;
     private String name;
     private String email;
@@ -29,6 +28,4 @@ public class UserSession {
     public String getAccessToken() {
         return accessToken;
     }
-
-    
 }

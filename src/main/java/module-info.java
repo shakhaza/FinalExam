@@ -11,6 +11,7 @@ module kz.iitu.finalexam {
     requires java.net.http;
     requires com.google.gson;
     requires java.desktop;
+    requires java.xml.crypto;
 
     opens kz.iitu.finalexam to javafx.fxml;
     exports kz.iitu.finalexam;

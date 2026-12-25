@@ -2,6 +2,7 @@
 
 <?import javafx.scene.media.MediaView?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
@@ -30,33 +31,6 @@
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="header">
 
-            <StackPane fx:id="logoContainer"
-                       onMouseEntered="#showMenuButton"
-                       onMouseExited="#hideMenuButton"
-                       prefWidth="180"
-                       prefHeight="60"
-                       styleClass="logo-container">
-
-                <VBox alignment="CENTER" spacing="0">
-
-                    <Label fx:id="logoTop"
-                           text="☕ Coffee"
-                           styleClass="logo-part"/>
-
-                    <Label fx:id="logoBottom"
-                           text="House"
-                           styleClass="logo-part"/>
-
-                </VBox>
-
-                <Button fx:id="logoMenuButton"
-                        text="MENU"
-                        visible="false"
-                        opacity="0"
-                        onAction="#toggleSidebar"
-                        styleClass="logo-menu-button"/>
-
-            </StackPane>
 
             <TextField fx:id="searchField"
                        prefWidth="320"
@@ -127,80 +101,68 @@
     </top>
 
     <left>
-        <VBox fx:id="sidebar"
-              prefWidth="0"
-              spacing="8"
-              styleClass="sidebar">
-
-            <Button text="Main"
-                    onAction="#showHome"
-                    maxWidth="Infinity"
-                    alignment="CENTER_LEFT"
-                    styleClass="menu-button, menu-button-active">
-
+        <VBox fx:id="sidebar" styleClass="coffee-rail" spacing="8" prefWidth="75">
+            <Button onAction="#toggleSidebar" accessibleText="Coffee House"
+                    styleClass="rail-brand" minWidth="0" maxWidth="Infinity" textOverrun="CLIP">
                 <graphic>
-                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
-                        <image>
-                            <Image url="@../images/menu/nav-home.png"/>
-                        </image>
+                    <ImageView fitWidth="56" fitHeight="56" smooth="true">
+                        <image><Image url="@../images/coffee-house-2026.png"/></image>
                     </ImageView>
                 </graphic>
-
+                <tooltip><Tooltip text="Coffee House"/></tooltip>
             </Button>
-
-            <Button text="History"
-                    onAction="#showHistory"
-                    maxWidth="Infinity"
-                    alignment="CENTER_LEFT"
-                    styleClass="menu-button">
-
+            <Region minHeight="8"/>
+            <Button onAction="#showHome" accessibleText="Main"
+                    minWidth="0" maxWidth="Infinity" textOverrun="CLIP"
+                    style="-fx-padding: 0; -fx-alignment: center-left; -fx-graphic-text-gap: 4;" styleClass="rail-item, menu-button-active">
                 <graphic>
-                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
-                        <image>
-                            <Image url="@../images/menu/nav-history.png"/>
-                        </image>
-                    </ImageView>
+                    <StackPane alignment="CENTER" style="-fx-min-width: 56; -fx-pref-width: 56; -fx-max-width: 56; -fx-padding: 0;" minHeight="24">
+                        <SVGPath content="M3 10 L12 3 21 10 V20 H15 V14 H9 V20 H3 Z" styleClass="rail-icon"/>
+                    </StackPane>
                 </graphic>
-
+                <tooltip><Tooltip text="Main"/></tooltip>
             </Button>
-
-            <Button text="Info / FAQ"
-                    onAction="#showInfo"
-                    maxWidth="Infinity"
-                    alignment="CENTER_LEFT"
-                    styleClass="menu-button">
-
+            <Button onAction="#showHistory" accessibleText="History"
+                    minWidth="0" maxWidth="Infinity" textOverrun="CLIP"
+                    style="-fx-padding: 0; -fx-alignment: center-left; -fx-graphic-text-gap: 4;" styleClass="rail-item">
                 <graphic>
-                    <ImageView fitWidth="22" fitHeight="22" preserveRatio="true">
-                        <image>
-                            <Image url="@../images/menu/nav-faq.png"/>
-                        </image>
-                    </ImageView>
+                    <StackPane alignment="CENTER" style="-fx-min-width: 56; -fx-pref-width: 56; -fx-max-width: 56; -fx-padding: 0;" minHeight="24">
+                        <SVGPath content="M3 5 V10 H8 M3 10 A9 9 0 1 1 4 17 M12 7 V12 L15 14" styleClass="rail-icon"/>
+                    </StackPane>
                 </graphic>
-
+                <tooltip><Tooltip text="History"/></tooltip>
             </Button>
-
-            <Button text="Settings"
-                    onAction="#showSettings"
-                    maxWidth="Infinity"
-                    alignment="CENTER_LEFT"
-                    styleClass="menu-button">
-
+            <Button onAction="#showInfo" accessibleText="Info / FAQ"
+                    minWidth="0" maxWidth="Infinity" textOverrun="CLIP"
+                    style="-fx-padding: 0; -fx-alignment: center-left; -fx-graphic-text-gap: 4;" styleClass="rail-item">
                 <graphic>
-                    <SVGPath fill="transparent" stroke="#6B4A3A" strokeWidth="1.6"
-                             content="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    <StackPane alignment="CENTER" style="-fx-min-width: 56; -fx-pref-width: 56; -fx-max-width: 56; -fx-padding: 0;" minHeight="24">
+                        <SVGPath content="M7 18 L3 21 V7 Q3 3 7 3 H17 Q21 3 21 7 V14 Q21 18 17 18 Z M10 8 C10 5 15 5 15 8 Q15 9 12 11 M12 14 V14.2" styleClass="rail-icon"/>
+                    </StackPane>
                 </graphic>
-
+                <tooltip><Tooltip text="Info / FAQ"/></tooltip>
             </Button>
-
+            <Button onAction="#showSettings" accessibleText="Settings"
+                    minWidth="0" maxWidth="Infinity" textOverrun="CLIP"
+                    style="-fx-padding: 0; -fx-alignment: center-left; -fx-graphic-text-gap: 4;" styleClass="rail-item">
+                <graphic>
+                    <StackPane alignment="CENTER" style="-fx-min-width: 56; -fx-pref-width: 56; -fx-max-width: 56; -fx-padding: 0;" minHeight="24">
+                        <SVGPath content="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" styleClass="rail-icon"/>
+                    </StackPane>
+                </graphic>
+                <tooltip><Tooltip text="Settings"/></tooltip>
+            </Button>
             <Region VBox.vgrow="ALWAYS"/>
-
-            <Button text="⏻   Log out"
-                    onAction="#onLogout"
-                    maxWidth="Infinity"
-                    alignment="CENTER_LEFT"
-                    styleClass="menu-button"/>
-
+            <Button onAction="#onLogout" accessibleText="Log out"
+                    minWidth="0" maxWidth="Infinity" textOverrun="CLIP"
+                    style="-fx-padding: 0; -fx-alignment: center-left; -fx-graphic-text-gap: 4;" styleClass="rail-item">
+                <graphic>
+                    <StackPane alignment="CENTER" style="-fx-min-width: 56; -fx-pref-width: 56; -fx-max-width: 56; -fx-padding: 0;" minHeight="24">
+                        <SVGPath content="M11 3 H5 Q3 3 3 5 V19 Q3 21 5 21 H11 M10 12 H22 M17 7 L22 12 17 17" styleClass="rail-icon"/>
+                    </StackPane>
+                </graphic>
+                <tooltip><Tooltip text="Log out"/></tooltip>
+            </Button>
         </VBox>
     </left>
 

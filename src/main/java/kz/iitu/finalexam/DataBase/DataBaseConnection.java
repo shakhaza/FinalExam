@@ -15,9 +15,15 @@ public class DataBaseConnection {
         try (FileReader reader = new FileReader("database.properties", StandardCharsets.UTF_8)) {
             props.load(reader);
         }
-        return DriverManager.getConnection(
+
+        long start = System.currentTimeMillis();
+        Connection connection = DriverManager.getConnection(
                 props.getProperty("database.url"),
                 props.getProperty("database.user"),
-                props.getProperty("database.password"));
+                props.getProperty("database.password")
+        );
+
+        System.out.println("Connection: " + (System.currentTimeMillis() - start) + " ms");
+        return connection;
     }
 }

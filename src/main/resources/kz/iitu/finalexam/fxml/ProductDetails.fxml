@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.shape.Rectangle?>
+<ScrollPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="kz.iitu.finalexam.controller.ProductDetailsController"
+            fitToWidth="true" minWidth="0" styleClass="drink-page">
+    <VBox spacing="18" styleClass="drink-body">
+        <Button text="←  Back" onAction="#back" styleClass="drink-back"/>
+        <FlowPane alignment="TOP_CENTER" hgap="32" vgap="18" minWidth="0">
+            <ImageView fx:id="photo" fitWidth="320" fitHeight="320" preserveRatio="true" smooth="true">
+                <clip><Rectangle width="320" height="320" arcWidth="36" arcHeight="36"/></clip>
+            </ImageView>
+            <VBox fx:id="options" prefWidth="355" spacing="12" styleClass="drink-options">
+                <Label fx:id="availability" styleClass="drink-muted"/>
+                <Label fx:id="title" wrapText="true" styleClass="drink-title"/>
+                <Label fx:id="unitPrice" styleClass="drink-price"/>
+                <Label fx:id="description" wrapText="true" styleClass="drink-muted"/>
+                <Separator/>
+                <FlowPane fx:id="dessertOptions" hgap="8" vgap="8" minWidth="0" visible="false" managed="false"/>
+                <HBox fx:id="servingRow" spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Serving"/>
+                    <ComboBox fx:id="serving" onAction="#refresh"/>
+                    <ComboBox fx:id="temperature"/>
+                </HBox>
+                <VBox fx:id="extrasBox" spacing="7">
+                    <Label text="Optional extras" styleClass="drink-bold"/>
+                </VBox>
+                <HBox spacing="14" alignment="CENTER_LEFT">
+                    <Label text="Quantity"/>
+                    <Button fx:id="minus" text="−" onAction="#decrease"/>
+                    <Label fx:id="quantity"/>
+                    <Button fx:id="plus" text="+" onAction="#increase"/>
+                </HBox>
+                <Label fx:id="total" styleClass="drink-bold"/>
+                <Button fx:id="add" text="Add to Cart" maxWidth="Infinity"
+                        styleClass="drink-add" onAction="#addToCart"/>
+            </VBox>
+        </FlowPane>
+    </VBox>
+</ScrollPane>

@@ -1,0 +1,103 @@
+package kz.iitu.finalexam.controller;
+
+import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
+import kz.iitu.finalexam.Service.OrdersService;
+import kz.iitu.finalexam.authentication.UserSession;
+import kz.iitu.finalexam.model.Order;
+import kz.iitu.finalexam.model.OrderItem;
+import kz.iitu.finalexam.repository.OrderRepository;
+
+import java.io.IOException;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+public class HistoryController {
+
+    @FXML
+    private VBox ordersContainer;
+
+    private OrdersService ordersService = new OrdersService(new OrderRepository());
+
+    public void showHistory(UserSession user) {
+        if (user == null) {
+            showText("You are not logged in.");
+            return;
+        }
+
+        try {
+            ArrayList<Order> orders = ordersService.getHistory(user.getUserId());
+            if (orders.isEmpty())
+                showText("Your history is empty. Your orders will appear here.");
+
+            for (int i = 0; i < orders.size(); i++)
+                ordersContainer.getChildren().add(createOrderCard(orders.get(i)));
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            showText("Database error! Could not load orders.");
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showText("Configuration file error!");
+        }
+    }
+
+    private void showText(String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("secondary-text");
+        ordersContainer.getChildren().add(label);
+    }
+
+    // Карточка заказа: номер и статус, время, позиции, итоговая сумма
+    private VBox createOrderCard(Order order) {
+        Label dateLabel = new Label(order.getCreatedAt());
+        dateLabel.getStyleClass().add("secondary-text");
+
+        VBox card = new VBox(6);
+        card.getStyleClass().add("cart-item");
+        card.getChildren().addAll(createHeader(order), dateLabel);
+        addItemLines(card, order.getItems());
+
+        Label totalLabel = new Label("Total: " + order.getTotal() + " ₸");
+        totalLabel.getStyleClass().add("product-price");
+        card.getChildren().add(totalLabel);
+        return card;
+    }
+
+    // Верх карточки: номер заказа слева, статус справа
+    private HBox createHeader(Order order) {
+        Label numberLabel = new Label("Order " + order.getNumber());
+        numberLabel.getStyleClass().add("product-name");
+
+        Label statusLabel = new Label(order.getStatus());
+        statusLabel.getStyleClass().add("product-stock");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        HBox header = new HBox(10);
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.getChildren().addAll(numberLabel, spacer, statusLabel);
+        return header;
+    }
+
+
+    private void addItemLines(VBox card, ArrayList<OrderItem> items) {
+        for (int i = 0; i < items.size(); i++) {
+            OrderItem item = items.get(i);
+            String text = item.getQuantity() + " x " + item.getName() + " (" + item.getSize() + ")   "
+                    + item.getTotal() + " ₸";
+
+            Label line = new Label(text);
+            line.getStyleClass().add("product-stock");
+            card.getChildren().add(line);
+        }
+    }
+}

@@ -6,9 +6,6 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.SQLException;
-import static kz.iitu.finalexam.DataBase.DataBaseConnection.getConnection;
 
 public class Main extends Application {
     @Override
@@ -20,12 +17,7 @@ public class Main extends Application {
         stage.show();
     }
 
-    public static void main(String[] args) throws SQLException {
-        try (Connection con = getConnection()) {
-            System.out.println("Connected to the Database Successfully!");
-        } catch (Exception e) {
-            System.out.println("Database connection failed" + e.getMessage());
-        }
+    public static void main(String[] args)  {
         launch(args);
     }
 }

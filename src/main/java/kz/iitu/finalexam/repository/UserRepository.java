@@ -106,6 +106,30 @@ public class UserRepository {
         }
     }
 
+    // Меняет имя в обеих таблицах (users и profiles) одной транзакцией: либо обе, либо ни одной
+    public void updateName(String userId, String name) throws SQLException, IOException {
+        try (Connection connection = DataBaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                updateNameInTable(connection, "UPDATE users SET full_name = ? WHERE supabase_id = ?", userId, name);
+                updateNameInTable(connection, "UPDATE profiles SET full_name = ? WHERE supabase_id = ?", userId, name);
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        }
+    }
+
+    private void updateNameInTable(Connection connection, String sql, String userId, String name) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setObject(2, UUID.fromString(userId));
+            if (ps.executeUpdate() == 0)
+                throw new SQLException("User not found");
+        }
+    }
+
     public boolean profilesExists(String userId) throws SQLException, IOException {
         String sql = "SELECT id FROM profiles WHERE supabase_id = ?";
 

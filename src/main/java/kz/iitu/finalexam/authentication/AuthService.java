@@ -24,25 +24,20 @@ public class AuthService {
 
     // Registration
     public Challenge register(String name, String email, String password) throws SQLException, IOException, InterruptedException {
-
         email = email.trim().toLowerCase(Locale.ROOT);
 
         if (name.isBlank() || email.isBlank() || password.isEmpty())
             throw new IllegalArgumentException("Fill in all fields!");
 
-
         if (password.length() < 8)
             throw new IllegalArgumentException("Password must contain at least 8 characters!");
-
 
         if (password.getBytes(StandardCharsets.UTF_8).length > 72)
             throw new IllegalArgumentException("Password is too long!");
 
         Account account = users.account(email);
-
         if (account != null)
             throw new IllegalArgumentException("Account already exists!");
-
 
         String hash = passwords.hashPassword(password);
         otp.sendRegistrationOtp(email);
@@ -51,26 +46,18 @@ public class AuthService {
     }
 
     // Login
-    public LoginAttempt login(String email, String password)
-            throws SQLException, IOException, InterruptedException {
-
+    public LoginAttempt login(String email, String password) throws SQLException, IOException, InterruptedException {
         email = email.trim().toLowerCase(Locale.ROOT);
-
         if (email.isEmpty() || password.isEmpty())
             return null;
 
         try (Connection connection = DataBaseConnection.getConnection()) {
-
             Account account = users.account(connection, email);
-
             if (account != null) {
-
                 if (password.getBytes(StandardCharsets.UTF_8).length > 72)
                     return null;
 
-                boolean correctPassword = passwords.checkPassword(
-                        password, account.getHash()
-                );
+                boolean correctPassword = passwords.checkPassword(password, account.getHash());
 
                 if (!correctPassword)
                     return null;
@@ -85,13 +72,11 @@ public class AuthService {
                 return attempt;
             }
         }
-
         return loginOldAccount(email, password);
     }
 
     // Send login verification code
     public Challenge beginLogin(LoginAttempt attempt) throws IOException, InterruptedException {
-
         UserSession user = attempt.user;
 
         if (user.getUserId() == null)
@@ -99,65 +84,48 @@ public class AuthService {
         else
             otp.sendLoginOtp(user.getEmail());
 
-
         return new Challenge(user.getEmail(), user.getName(), attempt.migrationHash, user.getUserId());
     }
 
 
     // Verify OTP code
     public UserSession verify(Challenge challenge, String code) throws IOException, InterruptedException, SQLException {
-
         if (challenge.confirmed == null) {
-
             UserSession result = otp.verifyLoginOtp(challenge.email, code);
-
             if (!challenge.email.equalsIgnoreCase(result.getEmail()))
                 throw new IOException("Email does not match!");
 
-
             if (challenge.expectedId != null) {
-
                 if (!challenge.expectedId.equals(result.getUserId()))
                     throw new IOException("Account does not match!");
-
             }
-
             challenge.confirmed = new UserSession(result.getUserId(), challenge.name, challenge.email, result.getAccessToken());
         }
 
         // New account
         if (challenge.registration()) {
             users.insertVerified(challenge.confirmed, challenge.hash);
-
             // Old Supabase account
         } else if (challenge.hash != null) {
-
             users.migrateVerified(challenge.confirmed, challenge.hash);
-
             // Link existing account
         } else if (challenge.expectedId == null) {
-
             users.linkVerified(challenge.confirmed);
         }
-
         return challenge.confirmed;
     }
 
     // Login with old Supabase account
     private LoginAttempt loginOldAccount(String email, String password) throws IOException, InterruptedException {
-
         UserSession user = otp.login(email, password);
         if (user == null || user.getUserId() == null)
             return null;
 
-
         if (!email.equalsIgnoreCase(user.getEmail()))
             return null;
 
-
         if (password.getBytes(StandardCharsets.UTF_8).length > 72)
             throw new IllegalArgumentException("Password is too long!");
-
 
         String hash = passwords.hashPassword(password);
         return new LoginAttempt(user, hash);
@@ -166,7 +134,6 @@ public class AuthService {
 
     // Verification information
     public static class Challenge {
-
         private String email;
         private String name;
         private String hash;
@@ -185,10 +152,8 @@ public class AuthService {
         }
 
         public boolean registration() {
-
-            if (hash != null && expectedId == null) {
+            if (hash != null && expectedId == null)
                 return true;
-            }
 
             return false;
         }
@@ -196,7 +161,6 @@ public class AuthService {
 
     // Login information
     public static class LoginAttempt {
-
         private UserSession user;
         private String migrationHash;
         private boolean trusted;
@@ -207,7 +171,6 @@ public class AuthService {
         }
 
         public UserSession trustedSession() {
-
             if (trusted)
                 return user;
 

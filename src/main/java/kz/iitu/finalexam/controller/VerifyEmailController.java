@@ -46,7 +46,6 @@ public class VerifyEmailController {
     private AuthService auth;
     private AuthService.Challenge challenge;
     private UserSession userSession;
-
     private Timeline timer;
     private long opened;
 
@@ -58,9 +57,7 @@ public class VerifyEmailController {
 
     // Get verification information
     public void setChallenge(AuthService.Challenge challenge) {
-
         this.challenge = challenge;
-
         emailLabel.setText(challenge.email());
 
         if (challenge.registration()) {
@@ -78,14 +75,12 @@ public class VerifyEmailController {
     // Verify code
     @FXML
     private void onSubmit() {
-
         if (userSession != null) {
             openDashboard();
             return;
         }
 
         String code = codeField.getText().trim();
-
         code = code.replaceAll("[\\s-]", "");
 
         if (code.isEmpty()) {
@@ -99,18 +94,13 @@ public class VerifyEmailController {
         }
 
         try {
-
             userSession = auth.verify(challenge, code);
-
-            if (rememberDevice.isSelected()) {
+            if (rememberDevice.isSelected())
                 saveDevice();
-            }
 
             timer.stop();
-
             codeField.setDisable(true);
             rememberDevice.setDisable(true);
-
             openDashboard();
 
         } catch (SQLException e) {
@@ -128,10 +118,8 @@ public class VerifyEmailController {
 
     // Remember device
     private void saveDevice() {
-
         try {
             TrustedDevice device = new TrustedDevice();
-
             device.remember(userSession);
 
         } catch (IOException | SQLException e) {
@@ -142,11 +130,7 @@ public class VerifyEmailController {
 
     // Open dashboard
     private void openDashboard() {
-
-        String error = DashboardAccess.showDashboard(
-                submitButton.getScene(), userSession
-        );
-
+        String error = DashboardAccess.showDashboard(submitButton.getScene(), userSession);
         if (error != null) {
             showError(error);
             submitButton.setText("Retry");
@@ -156,11 +140,8 @@ public class VerifyEmailController {
 
     // Start timer
     private void startTimer() {
-
         opened = System.nanoTime();
-
         updateTimer();
-
         KeyFrame frame = new KeyFrame(Duration.seconds(1),
                 new EventHandler<ActionEvent>() {
 
@@ -179,14 +160,11 @@ public class VerifyEmailController {
 
     // Update timer
     private void updateTimer() {
-
         long time = (System.nanoTime() - opened) / 1000000000L;
-
         long minutes = time / 60;
         long seconds = time % 60;
 
         String text = String.format("%02d:%02d", minutes, seconds);
-
         clock.setText("Time elapsed  " + text);
     }
 
@@ -194,16 +172,11 @@ public class VerifyEmailController {
     // Back to login
     @FXML
     private void onBack() {
-
         try {
-
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/kz/iitu/finalexam/fxml/Login.fxml"));
             Parent root = loader.load();
-
             timer.stop();
-
             submitButton.getScene().setRoot(root);
-
         } catch (IOException e) {
             showError("Could not open login page!");
         }
@@ -224,15 +197,11 @@ public class VerifyEmailController {
 
     // Database errors
     private void showDatabaseError(SQLException e) {
-
         String state = e.getSQLState();
-
         if ("23505".equals(state)) {
             showError("Account already exists!");
-
         } else if ("P0002".equals(state)) {
             showError("Check your profile information!");
-
         } else {
             showError("Database error. Please retry!");
         }
@@ -241,7 +210,6 @@ public class VerifyEmailController {
 
     // Show error
     private void showError(String message) {
-
         errorLabel.setText(message);
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);

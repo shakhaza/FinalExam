@@ -1,14 +1,9 @@
 package kz.iitu.finalexam.Service;
-
 import kz.iitu.finalexam.model.FaqItem;
-
 import java.util.ArrayList;
 
-// Тексты для экрана Info / FAQ: о кофейне, шаги заказа, статусы, вопросы и контакты.
-// Всё хранится прямо здесь, база данных не нужна.
-public class InfoService {
 
-    // Контакты кофейни
+public class InfoService {
     private String phone = "+77076592007 or +77788491585 or +77056177841";
     private String address = "Almaty, st.Manasa/34";
 
@@ -16,7 +11,7 @@ public class InfoService {
         return "Order your drink and pick it up when it is ready.";
     }
 
-    // Шаги заказа: каждый шаг показывается отдельной карточкой с номером
+
     public ArrayList<String> getSteps() {
         ArrayList<String> steps = new ArrayList<>();
         steps.add("Pick a drink and size");

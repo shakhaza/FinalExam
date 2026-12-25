@@ -43,34 +43,66 @@ import kz.iitu.finalexam.model.Receipt;
 import kz.iitu.finalexam.repository.OrderRepository;
 
 public class DashboardController {
-    @FXML private FlowPane productContainer;
-    @FXML private VBox cartContainer;
-    @FXML private Label totalLabel;
-    @FXML private Label countLabel;
-    @FXML private Label orderNumberLabel;
-    @FXML private Button orderButton;
-    @FXML private Label cartErrorLabel;
-    @FXML private TextField searchField;
-    @FXML private ToggleGroup categoryGroup;
-    @FXML private VBox sidebar;
-    @FXML private VBox cartPanel;
-    @FXML private Label basketLeft;
-    @FXML private Label basketRight;
-    @FXML private ImageView basketIcon;
-    @FXML private Label userNameLabel;
-    @FXML private MenuButton notifications;
-    @FXML private MenuItem emptyNotifications;
+    @FXML
+    private FlowPane productContainer;
+
+    @FXML
+    private VBox cartContainer;
+
+    @FXML
+    private Label totalLabel;
+
+    @FXML
+    private Label countLabel;
+
+    @FXML
+    private Label orderNumberLabel;
+
+    @FXML
+    private Button orderButton;
+
+    @FXML
+    private Label cartErrorLabel;
+
+    @FXML
+    private TextField searchField;
+
+    @FXML
+    private ToggleGroup categoryGroup;
+
+    @FXML
+    private VBox sidebar;
+
+    @FXML
+    private VBox cartPanel;
+
+    @FXML
+    private Label basketLeft;
+
+    @FXML
+    private Label basketRight;
+
+    @FXML
+    private ImageView basketIcon;
+
+    @FXML
+    private Label userNameLabel;
+
+    @FXML
+    private MenuButton notifications;
+
+    @FXML
+    private MenuItem emptyNotifications;
 
     private UserSession userSession;
-
     private boolean basketOpen;
     private Timeline basketAnimation = new Timeline();
-
     private Node homeView;
-
     private ArrayList<Node> productHistory = new ArrayList<>();
-
     private ArrayList<Node> cartViewNodes;
+    private List<Product> products = new ArrayList<>();
+    private Map<String, CartItem> cart = new LinkedHashMap<>();
+    private OrdersService ordersService = new OrdersService(new OrderRepository());
 
     static class Product {
         String name;
@@ -95,6 +127,7 @@ public class DashboardController {
         }
     }
 
+
     private class CartItem {
         String name;
         String size;
@@ -109,23 +142,15 @@ public class DashboardController {
         }
     }
 
-    private List<Product> products = new ArrayList<>();
-
-    private Map<String, CartItem> cart = new LinkedHashMap<>();
-
-    private OrdersService ordersService = new OrdersService(new OrderRepository());
-
     public void setUserSession(UserSession userSession) {
         this.userSession = userSession;
         Session.login(userSession);
 
         String name = userSession.getName();
-
-        if (name == null || name.isBlank()) {
+        if (name == null || name.isBlank())
             name = userSession.getEmail();
-        }
 
-        userNameLabel.setText("👤 " + name + "");
+         userNameLabel.setText(name + "");
     }
 
     @FXML
@@ -170,10 +195,8 @@ public class DashboardController {
         });
     }
 
-    private void addDessert(String name, String photo, int price, boolean cake,
-                            String description, String ingredients) {
-        Product dessert = new Product(name, "Dessert", 20, price, description,
-                "/kz/iitu/finalexam/images/dessert/" + photo, ingredients);
+    private void addDessert(String name, String photo, int price, boolean cake, String description, String ingredients) {
+        Product dessert = new Product(name, "Dessert", 20, price, description, "/kz/iitu/finalexam/images/dessert/" + photo, ingredients);
         dessert.cake = cake;
         products.add(dessert);
     }
@@ -240,6 +263,7 @@ public class DashboardController {
                 "Buttery pastry filled with cinnamon apples.",
                 "Apples, flour, butter, cinnamon, sugar");
     }
+
 
     private void addSnacks() {
         products.add(new Product("Chicken Club Sandwich", "Snack", 20, 1750,
@@ -1246,41 +1270,28 @@ public class DashboardController {
     }
 
     // Horizontal scrolling animation
-    private void moveRecommendations(ScrollPane scroll, int direction,
-                                     Timeline animation) {
+    private void moveRecommendations(ScrollPane scroll, int direction, Timeline animation) {
 
         double contentWidth = scroll.getContent().getBoundsInLocal().getWidth();
         double visibleWidth = scroll.getViewportBounds().getWidth();
 
         double distance = contentWidth - visibleWidth;
 
-        if (distance <= 0) {
+        if (distance <= 0)
             return;
-        }
 
         double target = scroll.getHvalue() + direction * 340.0 / distance;
-
-        if (target > 1) {
+        if (target > 1)
             target = 1;
-        }
 
-        if (target < 0) {
+        if (target < 0)
             target = 0;
-        }
 
         animation.stop();
         animation.getKeyFrames().clear();
 
-        KeyValue value = new KeyValue(
-                scroll.hvalueProperty(),
-                target,
-                javafx.animation.Interpolator.EASE_BOTH
-        );
-
-        KeyFrame frame = new KeyFrame(
-                Duration.millis(350),
-                value
-        );
+        KeyValue value = new KeyValue(scroll.hvalueProperty(), target, javafx.animation.Interpolator.EASE_BOTH);
+        KeyFrame frame = new KeyFrame(Duration.millis(350), value);
 
         animation.getKeyFrames().add(frame);
         animation.play();
@@ -1294,25 +1305,18 @@ public class DashboardController {
         section.setStyle("-fx-padding: 20 25 30 25;");
 
         Label title = new Label("You may also like");
-
-        title.setStyle(
-                "-fx-font-size: 25px;" +
-                "-fx-font-weight: bold;" +
-                "-fx-text-fill: #233528;"
-        );
+        title.setStyle("-fx-font-size: 25px;" + "-fx-font-weight: bold;" + "-fx-text-fill: #233528;");
 
         HBox cards = new HBox(12);
         cards.setAlignment(Pos.CENTER_LEFT);
         cards.setStyle("-fx-padding: 10;");
 
         ArrayList<Product> recommended = getRecommendedProducts(current);
-
         for (Product product : recommended) {
             cards.getChildren().add(createRecommendationCard(product));
         }
 
         ScrollPane scroll = new ScrollPane(cards);
-
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 

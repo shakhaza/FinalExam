@@ -2,8 +2,6 @@ package kz.iitu.finalexam.model;
 
 import java.util.ArrayList;
 
-// Чек заказа: собирается из готового заказа и имени клиента.
-// Здесь только данные и текст, ничего про экран: как показывать чек, решает интерфейс.
 public class Receipt {
     private Order order;
     private String customerName;

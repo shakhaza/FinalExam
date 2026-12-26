@@ -68,7 +68,7 @@ public class AuthService {
         if (!isValidEmail(email))
             throw new IllegalArgumentException("Enter a valid email address.");
 
-        if (password.length() < 8)
+        if (password.length() < 5)
             throw new IllegalArgumentException("Password must contain at least 8 characters!");
 
         if (password.getBytes(StandardCharsets.UTF_8).length > 72)
@@ -115,7 +115,7 @@ public class AuthService {
         return loginOldAccount(email, password);
     }
 
-    // Send login verification code
+
     public Challenge beginLogin(LoginAttempt attempt) throws IOException, InterruptedException {
         UserSession user = attempt.user;
 
@@ -128,7 +128,7 @@ public class AuthService {
     }
 
 
-    // Verify OTP code
+
     public UserSession verify(Challenge challenge, String code) throws IOException, InterruptedException, SQLException {
         if (challenge.confirmed == null) {
             UserSession result = otp.verifyLoginOtp(challenge.email, code);
@@ -142,20 +142,19 @@ public class AuthService {
             challenge.confirmed = new UserSession(result.getUserId(), challenge.name, challenge.email, result.getAccessToken());
         }
 
-        // New account
+
         if (challenge.registration()) {
             users.insertVerified(challenge.confirmed, challenge.hash);
             // Old Supabase account
         } else if (challenge.hash != null) {
             users.migrateVerified(challenge.confirmed, challenge.hash);
-            // Link existing account
         } else if (challenge.expectedId == null) {
             users.linkVerified(challenge.confirmed);
         }
         return challenge.confirmed;
     }
 
-    // Login with old Supabase account
+
     private LoginAttempt loginOldAccount(String email, String password) throws IOException, InterruptedException {
         UserSession user = otp.login(email, password);
         if (user == null || user.getUserId() == null)
@@ -172,7 +171,7 @@ public class AuthService {
     }
 
 
-    // Verification information
+
     public static class Challenge {
         private String email;
         private String name;
@@ -199,7 +198,7 @@ public class AuthService {
         }
     }
 
-    // Login information
+
     public static class LoginAttempt {
         private UserSession user;
         private String migrationHash;

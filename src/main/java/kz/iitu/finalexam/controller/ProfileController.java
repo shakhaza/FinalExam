@@ -144,7 +144,7 @@ public class ProfileController {
         }
     }
 
-    // Первая буква имени (или email) заглавной; если текста нет — знак вопроса
+
     private String getInitial(String text) {
         if (text == null || text.isBlank()) {
             return "?";

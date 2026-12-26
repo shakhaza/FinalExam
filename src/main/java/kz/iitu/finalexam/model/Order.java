@@ -9,7 +9,7 @@ import java.util.ArrayList;
 
 public class Order {
     private int id;
-    private String userId;   // id пользователя из Supabase
+    private String userId;
     private String number;
     private OrderState state;
     private int total;
@@ -24,8 +24,7 @@ public class Order {
         this.state = new PreparingState();
     }
 
-    // Заказ, прочитанный из базы. Статус из базы превращаем в объект состояния:
-    // "Ready" — ReadyState, всё остальное (в том числе старый "New") — PreparingState
+
     public Order(int id, String userId, String number, String status, int total, String createdAt, long createdMillis) {
         this.id = id;
         this.userId = userId;
@@ -61,12 +60,12 @@ public class Order {
         return passed >= seconds * 1000L;
     }
 
-    // Название статуса: "Preparing" или "Ready"
+
     public String getStatus() {
         return state.getName();
     }
 
-    // Переводит заказ в следующий статус (Preparing -> Ready)
+
     public void moveToNextStatus() {
         state = state.next();
     }

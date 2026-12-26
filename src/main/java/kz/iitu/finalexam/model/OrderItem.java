@@ -29,7 +29,7 @@ public class OrderItem {
         return unitPrice;
     }
 
-    // Стоимость позиции: цена за штуку * количество
+
     public int getTotal() {
         return unitPrice * quantity;
     }

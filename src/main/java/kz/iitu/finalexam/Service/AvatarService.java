@@ -12,8 +12,7 @@ import java.util.UUID;
 
 public class AvatarService {
     private Path file(String userId) {
-        return Path.of(System.getProperty("user.home"), ".coffee-house", "avatars",
-                UUID.fromString(userId) + ".avatar");
+        return Path.of(System.getProperty("user.home"), ".coffee-house", "avatars", UUID.fromString(userId) + ".avatar");
     }
 
     private byte[] read(Path path) throws IOException {
@@ -41,7 +40,7 @@ public class AvatarService {
             if (Files.exists(path))
                 return square(read(path));
         } catch (IOException | IllegalArgumentException ignored) {
-            // Use the initial when the file is missing or damaged.
+
         }
         return null;
     }

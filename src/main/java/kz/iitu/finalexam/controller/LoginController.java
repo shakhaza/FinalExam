@@ -34,7 +34,7 @@ public class LoginController {
         auth = new AuthService();
     }
 
-    // Login
+
     @FXML
     public void onSubmit() {
         long start = System.currentTimeMillis();

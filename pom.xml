@@ -19,6 +19,7 @@
       <artifactId>javafx-media</artifactId>
       <version>21</version>
     </dependency>
+
     <!-- Source: https://mvnrepository.com/artifact/com.google.code.gson/gson -->
     <dependency>
       <groupId>com.google.code.gson</groupId>

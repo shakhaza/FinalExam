@@ -2,7 +2,6 @@ package kz.iitu.finalexam.model;
 
 import java.util.ArrayList;
 
-
 public class Receipt {
     private Order order;
     private String customerName;

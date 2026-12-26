@@ -6,12 +6,10 @@ import javafx.scene.layout.VBox;
 
 import kz.iitu.finalexam.model.OrderItem;
 import kz.iitu.finalexam.model.Receipt;
-
 import java.util.ArrayList;
 
 
 public class ReceiptController {
-
     @FXML
     private VBox receiptBox;
 
@@ -31,7 +29,7 @@ public class ReceiptController {
         addLine("Total: " + receipt.getTotal() + " KZT", "product-price");
     }
 
-    // Кнопка New order: убираем чек, снова показываем корзину
+
     @FXML
     private void newOrder() {
         dashboard.closeReceipt();

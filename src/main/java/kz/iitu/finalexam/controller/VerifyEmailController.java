@@ -135,7 +135,7 @@ public class VerifyEmailController {
     }
 
 
-    // Forgot password
+
     public void startRecovery(String email) throws IOException, SQLException, InterruptedException {
         auth.requestReset(email);
         recoveryEmail = email;
@@ -362,7 +362,7 @@ public class VerifyEmailController {
     }
 
 
-    // Database errors
+
     private void showDatabaseError(SQLException e) {
 
         String state = e.getSQLState();

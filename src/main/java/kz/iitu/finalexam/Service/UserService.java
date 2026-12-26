@@ -8,10 +8,9 @@ import java.sql.SQLException;
 
 public class UserService {
     private static final int MAX_NAME_LENGTH = 50;
-
     private UserRepository userRepository = new UserRepository();
 
-    // Меняет имя пользователя (экран Settings) и возвращает имя, которое сохранилось в базе
+
     public String changeName(UserSession user, String newName) throws SQLException, IOException {
         if (user == null)
             throw new IllegalStateException("Please log in first");
@@ -26,6 +25,7 @@ public class UserService {
         userRepository.updateName(user.getUserId(), name);
         return name;
     }
+
 
     public boolean addNewUser(String userName, String password, String fullName) {
 
@@ -43,7 +43,6 @@ public class UserService {
 
 
         return false;
-
 
     }
 }

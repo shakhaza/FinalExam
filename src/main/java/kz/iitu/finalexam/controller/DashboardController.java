@@ -169,7 +169,7 @@ public class DashboardController {
         }
     }
 
-    // Новое имя из Settings: UserSession менять нельзя, поэтому создаём новую с этим именем
+
     public void updateUserName(String name) {
         setUserSession(new UserSession(userSession.getUserId(), name,
                 userSession.getEmail(), userSession.getAccessToken()));
@@ -632,7 +632,7 @@ public class DashboardController {
         showInCenter(homeView, event);
     }
 
-    // Профиль открывается по нажатию на имя в шапке
+
     @FXML
     private void showProfile(ActionEvent event) {
         openView("Profile.fxml", event);
@@ -695,7 +695,7 @@ public class DashboardController {
         for (Node child : sidebar.getChildren()) {
             child.getStyleClass().remove("menu-button-active");
         }
-        // Имя в шапке — не пункт меню, поэтому его не подсвечиваем
+
         Button button = (Button) event.getSource();
         if (button != userNameButton) {
             button.getStyleClass().add("menu-button-active");
@@ -757,14 +757,14 @@ public class DashboardController {
         renderCart();
     }
 
-    // Ошибка показывается красной строкой в корзине над кнопкой ORDERING, а не отдельным окном
+
     private void showError(String message) {
         cartErrorLabel.setText(message);
         cartErrorLabel.setVisible(true);
         cartErrorLabel.setManaged(true);
     }
 
-    // Прячем ошибку, когда корзина изменилась или заказ прошёл
+
     private void hideError() {
         cartErrorLabel.setVisible(false);
         cartErrorLabel.setManaged(false);
@@ -1167,7 +1167,7 @@ public class DashboardController {
         orderButton.setDisable(cart.isEmpty());
     }
 
-    // Recommended products
+
     private ArrayList<Product> getRecommendedProducts(Product current) {
 
         ArrayList<Product> result = new ArrayList<>();

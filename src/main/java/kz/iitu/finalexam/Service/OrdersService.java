@@ -10,19 +10,16 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-// Логика заказов: создать заказ из корзины, сделать чек, получить историю заказов.
-// Сам SQL здесь не пишем — для этого есть OrderRepository.
-public class OrdersService {
-    // Сколько секунд готовится заказ, пока не станет Ready
-    public static final int PREPARATION_SECONDS = 5;
 
+public class OrdersService {
+    public static final int PREPARATION_SECONDS = 5;
     private OrderRepository orderRepository;
+
 
     public OrdersService(OrderRepository orderRepository) {
         this.orderRepository = orderRepository;
     }
 
-    // Создаёт заказ для пользователя из позиций корзины и сохраняет его в базе
     public Order placeOrder(UserSession user, ArrayList<OrderItem> items) throws SQLException, IOException {
         if (user == null)
             throw new IllegalStateException("Please log in first");
@@ -39,7 +36,7 @@ public class OrdersService {
         return order;
     }
 
-    // Чек для готового заказа: имя клиента берём у пользователя (если имени нет — email)
+
     public Receipt createReceipt(Order order, UserSession user) {
         String name = user.getName();
         if (name == null || name.trim().isEmpty())
@@ -48,7 +45,7 @@ public class OrdersService {
         return new Receipt(order, name);
     }
 
-    // Все заказы пользователя для экрана History, новые сверху
+
     public ArrayList<Order> getHistory(String userId) throws SQLException, IOException {
         ArrayList<Order> orders = orderRepository.findByUserId(userId);
         for (int i = 0; i < orders.size(); i++)
@@ -56,8 +53,7 @@ public class OrdersService {
         return orders;
     }
 
-    // Если время приготовления прошло, переводим заказ из Preparing в Ready и записываем это в базу.
-    // Проверяем в момент открытия истории, поэтому отдельный поток с таймером не нужен.
+
     private void updateStatus(Order order) throws SQLException, IOException {
         if (order.isActive() && order.isPreparationFinished(PREPARATION_SECONDS)) {
             order.moveToNextStatus();
@@ -65,7 +61,7 @@ public class OrdersService {
         }
     }
 
-    // Номер заказа из последних 6 цифр текущего времени, например "#482913"
+
     private String createOrderNumber() {
         long millis = System.currentTimeMillis();
         return String.format("#%06d", millis % 1000000);

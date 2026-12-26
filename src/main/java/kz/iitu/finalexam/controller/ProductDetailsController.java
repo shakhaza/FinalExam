@@ -15,22 +15,53 @@ import javafx.util.Duration;
 import java.util.ArrayList;
 
 public class ProductDetailsController {
-    @FXML private ImageView photo;
-    @FXML private VBox options;
-    @FXML private Label title;
-    @FXML private Label description;
-    @FXML private Label availability;
-    @FXML private Label unitPrice;
-    @FXML private Label quantity;
-    @FXML private Label total;
-    @FXML private Button minus;
-    @FXML private Button plus;
-    @FXML private Button add;
-    @FXML private ComboBox<String> serving;
-    @FXML private ComboBox<String> temperature;
-    @FXML private HBox servingRow;
-    @FXML private FlowPane dessertOptions;
-    @FXML private VBox extrasBox;
+    @FXML
+    private ImageView photo;
+
+    @FXML
+    private VBox options;
+
+    @FXML
+    private Label title;
+
+    @FXML
+    private Label description;
+
+    @FXML
+    private Label availability;
+
+    @FXML
+    private Label unitPrice;
+
+    @FXML
+    private Label quantity;
+
+    @FXML
+    private Label total;
+
+    @FXML
+    private Button minus;
+
+    @FXML
+    private Button plus;
+
+    @FXML
+    private Button add;
+
+    @FXML
+    private ComboBox<String> serving;
+
+    @FXML
+    private ComboBox<String> temperature;
+
+    @FXML
+    private HBox servingRow;
+
+    @FXML
+    private FlowPane dessertOptions;
+
+    @FXML
+    private VBox extrasBox;
 
     private DashboardController dashboard;
     private DashboardController.Product product;

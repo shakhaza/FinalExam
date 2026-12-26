@@ -55,7 +55,7 @@ public class HistoryController {
         ordersContainer.getChildren().add(label);
     }
 
-    // Карточка заказа: номер и статус, время, позиции, итоговая сумма
+
     private VBox createOrderCard(Order order) {
         Label dateLabel = new Label(order.getCreatedAt());
         dateLabel.getStyleClass().add("secondary-text");
@@ -71,7 +71,7 @@ public class HistoryController {
         return card;
     }
 
-    // Верх карточки: номер заказа слева, статус справа
+
     private HBox createHeader(Order order) {
         Label numberLabel = new Label("Order " + order.getNumber());
         numberLabel.getStyleClass().add("product-name");

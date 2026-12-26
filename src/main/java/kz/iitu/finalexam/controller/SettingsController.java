@@ -29,7 +29,7 @@ public class SettingsController {
     private UserSession user;
     private DashboardController dashboard;
 
-    // Dashboard передаёт пользователя и себя, чтобы после сохранения обновить имя в шапке
+
     public void showSettings(UserSession user, DashboardController dashboard) {
         this.user = user;
         this.dashboard = dashboard;
